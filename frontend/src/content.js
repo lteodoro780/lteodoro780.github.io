@@ -75,17 +75,17 @@ export const SERVICES = [
   {
     "id": "05",
     "name": "MAPA CFTV",
-    "cover": "./img/cftv.webp",
-    "status": "degraded",
-    "desc": "Projeto interno em evolução para organizar e visualizar câmeras e pontos de infraestrutura CFTV, facilitando a identificação e a documentação.",
+    "cover": "./img/cftv/mapa-escuro.webp",
+    "status": "operational",
+    "desc": "Mapa offline de câmeras de segurança em Django e MapLibre: cones de cobertura, pontos cegos, vídeo ao vivo autenticado, perfis de acesso e auditoria. Capturas de uma demonstração com dados fictícios.",
     "stack": [
-      "CFTV IP",
-      "Hikvision",
-      "Inventário"
+      "Django",
+      "MapLibre",
+      "go2rtc"
     ],
     "sla": null,
     "repo": "",
-    "demo": ""
+    "demo": "./casos/mapa-cftv.html"
   }
 ];
 export const SKILL_GROUPS = [

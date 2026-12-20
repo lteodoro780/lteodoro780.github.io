@@ -48,6 +48,22 @@ export const TECHNICAL_PROJECTS = [
       "Histórico, alertas e backup local",
     ],
   },
+  {
+    id: "lamina-rubra",
+    name: "Lamina Rubra",
+    category: "Jogos",
+    status: "Release pública",
+    kicker: "KOTLIN / LIBGDX / ENGENHARIA REVERSA",
+    description: "Motor escrito do zero que roda um jogo J2ME de 2007 nativamente em Windows, Linux e Android, lendo o arquivo original do jogador. Modo clássico fiel ao celular e remaster em 1080p. O pacote não inclui nada do jogo original.",
+    stack: ["Kotlin", "libGDX", "Java 21", "Android"],
+    repo: "https://github.com/lteodoro780/lamina-rubra",
+    documentation: "https://github.com/lteodoro780/lamina-rubra#readme",
+    evidence: [
+      "Instaladores para Windows, AppImage para Linux e APK para Android",
+      "Física, IA dos inimigos e menus reconstruídos a partir do jogo original",
+      "Remaster com interface nova, controles remapeáveis e 26 conquistas",
+    ],
+  },
 ];
 
-export const TECHNICAL_CATEGORIES = ["Todos", "IA local", "Infraestrutura", "Laboratórios"];
+export const TECHNICAL_CATEGORIES = ["Todos", "IA local", "Infraestrutura", "Laboratórios", "Jogos"];

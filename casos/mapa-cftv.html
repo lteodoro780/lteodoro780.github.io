@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0d14">
+  <meta name="description" content="Estudo de caso do Mapa CFTV: mapa offline de câmeras com Django e MapLibre, cones de cobertura, vídeo ao vivo autenticado e demonstração com dados fictícios.">
+  <title>Mapa CFTV | Estudo de caso · L0·NOC</title>
+  <meta property="og:title" content="Mapa CFTV | Estudo de caso">
+  <meta property="og:description" content="Câmeras de segurança num mapa offline: arquitetura, decisões, segurança e limites, com capturas da demonstração fictícia.">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#0a0d14;--panel:#111622;--line:#263244;--muted:#a6b4c7;--text:#f1f5f9;--green:#10b981;--mint:#6ee7b7}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--text);background:var(--bg);font:15px/1.8 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.15;background-image:linear-gradient(#284156 1px,transparent 1px),linear-gradient(90deg,#284156 1px,transparent 1px);background-size:48px 48px}
+    a{color:var(--mint);text-decoration-thickness:1px;text-underline-offset:3px}a:hover{color:white}a:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+    .skip{position:absolute;top:-100px;left:1rem;background:white;color:#111;padding:.7rem;z-index:99}.skip:focus{top:1rem}
+    .wrap{position:relative;max-width:1120px;padding:0 26px;margin:0 auto}
+    header{border-bottom:1px solid var(--line);background:rgba(10,13,20,.93)}
+    header .wrap{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .brand{font-weight:600;color:var(--mint);text-decoration:none;white-space:nowrap}
+    .back{color:var(--text);font-size:12px;text-decoration:none;border:1px solid var(--line);padding:8px 12px}
+    .eyebrow,.overline{font-size:11px;color:var(--mint);text-transform:uppercase;letter-spacing:.15em}
+    .hero{padding:58px 0 42px}.hero-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:36px;align-items:center}
+    h1,h2,h3,.value{font-family:"Barlow Condensed",sans-serif;line-height:1.04;text-transform:uppercase;letter-spacing:.01em}
+    h1{font-size:clamp(48px,7vw,90px);margin:14px 0 20px}h2{font-size:clamp(30px,4vw,48px);margin:0 0 16px}h3{font-size:26px;margin:0 0 12px}
+    p{margin:0 0 16px}strong{color:white} .lead{font-size:16px;color:#d3dce8;max-width:760px}
+    .hero-art{border:1px solid var(--line);background:var(--panel);padding:8px}.hero-art img{width:100%;display:block;object-fit:cover;aspect-ratio:4/3}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:25px}.button{display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:11px 15px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:12px;font-weight:600;line-height:1.5}.button:hover{border-color:var(--green);color:var(--mint)}.button.primary{background:var(--green);border-color:var(--green);color:#08120f}.button.primary:hover{background:var(--mint);color:#08120f}
+    .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 10px}
+    .metric{background:rgba(17,22,34,.94);border:1px solid var(--line);padding:19px}.value{font-size:48px;font-weight:700}.metric p{margin:0;color:var(--muted);font-size:12px}
+    .caption{font-size:12px;color:var(--muted)} section{padding:38px 0;border-bottom:1px solid var(--line)}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:22px}.card{background:var(--panel);border:1px solid var(--line);padding:24px}
+    .card p:last-child{margin-bottom:0}ul{padding-left:21px;margin:8px 0 0}li{margin-bottom:10px}li::marker{color:var(--green)}
+    .architecture{border:1px solid var(--line);padding:22px;background:#080b10;margin-top:18px;overflow:auto;white-space:pre;color:#b9f4d9;font:13px/1.65 "JetBrains Mono",monospace}
+    .tag-list{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.tag{border:1px solid #31495b;color:#cbd5e1;font-size:11px;padding:6px 9px}
+    .shot{margin:16px 0 0;border:1px solid var(--line);background:var(--panel);padding:10px}.shot img{display:block;width:100%;height:auto}.shot figcaption{color:var(--muted);font-size:12px;padding:10px 5px 4px}
+    .warning{border-left:3px solid var(--green);background:rgba(17,22,34,.9);padding:20px 24px}
+    .footer{padding:36px 0 52px;color:var(--muted);font-size:12px}.footer a{white-space:normal}
+    @media(max-width:760px){header .wrap{padding:12px 18px}.wrap{padding:0 18px}.hero{padding:36px 0 24px}.hero-grid,.two{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.metric:last-child{grid-column:1/-1}.value{font-size:39px}.hero-art{max-width:520px}section{padding:30px 0}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+  <header><div class="wrap"><a class="brand" href="../index.html" aria-label="Voltar ao portfólio L0 NOC">L0·NOC / CASE STUDIES</a><a class="back" href="../index.html">← VOLTAR AO PORTFÓLIO</a></div></header>
+  <main id="conteudo" class="wrap">
+    <div class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">PROJETO 05 / CFTV + DESENVOLVIMENTO WEB</div>
+          <h1>Mapa<br>CFTV<span style="color:var(--green)">.</span></h1>
+          <p class="lead">Aplicação web offline para cadastrar, visualizar e analisar câmeras de segurança sobre um mapa: posição, direção, campo de visão, cobertura, pontos cegos, status, manutenção e vídeo ao vivo no navegador.</p>
+          <p class="caption">Criado para uso numa rede interna, onde funcionou até ser descontinuado. Hoje segue como projeto pessoal, numa versão de demonstração com mapa, câmeras, usuários e vídeo 100% fictícios. Não há nome de organização, endereço IP, coordenada nem imagem real.</p>
+          <div class="actions">
+            <a class="button primary" href="#evidencias">VER CAPTURAS ↓</a>
+            <a class="button" href="#decisoes">VER DECISÕES ↓</a>
+          </div>
+        </div>
+        <figure class="hero-art"><img src="../img/cftv/mapa-escuro.webp" alt="Demonstração do Mapa CFTV em tema escuro: oito câmeras fictícias com cones de cobertura sobre o mapa"></figure>
+      </div>
+    </div>
+    <div class="metrics" aria-label="Dados do projeto">
+      <div class="metric"><div class="value">52</div><p>pacotes incrementais de entrega, cada um com backup, validação e rollback</p></div>
+      <div class="metric"><div class="value">22</div><p>testes automatizados: login, perfis, bloqueio, auditoria e dados fictícios</p></div>
+      <div class="metric"><div class="value">0</div><p>dependências de serviços externos: mapa, vídeo e dados ficam na rede interna</p></div>
+    </div>
+    <p class="caption">Fonte: documentação técnica do projeto. O código está em repositório privado; os números descrevem o desenvolvimento, não métricas de operação.</p>
+    <section aria-labelledby="desafio">
+      <div class="overline">01 / CONTEXTO</div>
+      <h2 id="desafio">O problema</h2>
+      <p>O cadastro das câmeras vivia em planilhas e na memória de quem operava. Não havia visão geográfica do parque nem de quanto cada câmera realmente cobria.</p>
+      <p>Ferramentas de mapa online estavam fora de questão: a rede é interna e a posição das câmeras é informação sensível. E, para ver o vídeo, era preciso abrir cada câmera por um caminho que dependia de navegador legado.</p>
+    </section>
+    <section aria-labelledby="participacao">
+      <div class="overline">02 / RESPONSABILIDADES</div>
+      <h2 id="participacao">Minha contribuição</h2>
+      <div class="two">
+        <div class="card"><h3>Desenvolvimento</h3><p>Levantamento dos requisitos, modelagem e desenvolvimento em Django e MapLibre GL: mapa, cones de cobertura, painel da câmera, importação por CSV, perfis de acesso e auditoria.</p></div>
+        <div class="card"><h3>Infraestrutura e operação</h3><p>Servidor Linux com serviços systemd, servidor de mapas offline, vídeo pelo go2rtc, backup diário por timer, diagnóstico de falhas e migração para um servidor dedicado.</p></div>
+      </div>
+      <p class="caption" style="margin-top:14px">O trabalho teve apoio de assistentes de IA na escrita de código. Requisitos, diagnósticos, validação e decisões são meus.</p>
+    </section>
+    <section aria-labelledby="solucao">
+      <div class="overline">03 / SOLUÇÃO</div>
+      <h2 id="solucao">Como funciona</h2>
+      <div class="two">
+        <div>
+          <ul>
+            <li>Mapa base offline (PMTiles servido localmente), com terreno, hidrografia, prédios e satélite.</li>
+            <li>Câmeras com cones de cobertura (alcance, direção e campo de visão), análise de pontos cegos e medição.</li>
+            <li>Painel por câmera: dados, status operacional, qualidade do cadastro, foto, manutenção e vídeo ao vivo.</li>
+          </ul>
+        </div>
+        <div>
+          <ul>
+            <li>Importação e exportação por CSV, catálogo de modelos e lista de pendências.</li>
+            <li>Login obrigatório com três perfis: operador, editor e administrador.</li>
+            <li>Bloqueio após tentativas erradas e auditoria de todas as alterações.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="architecture" role="img" aria-label="Arquitetura: o navegador acessa o Django, que usa SQLite e entrega o vídeo vindo do go2rtc local; um servidor separado entrega só o mapa base.">NAVEGADOR (USUÁRIO AUTENTICADO)
+      │                         │
+      ▼                         ▼
+   DJANGO                 SERVIDOR DE TILES
+ páginas · API JSON       PMTiles local
+ login · auditoria        (só o mapa base)
+      │
+      ├──────────► SQLITE
+      │
+      ▼
+  GO2RTC (127.0.0.1)  ◄──── CÂMERAS (RTSP)
+  vídeo só passa pelo Django, depois do login
+
+SERVIÇOS SYSTEMD · BACKUP DIÁRIO POR TIMER</div>
+      <div class="tag-list" aria-label="Tecnologias"><span class="tag">Python</span><span class="tag">Django 5.2</span><span class="tag">MapLibre GL</span><span class="tag">PMTiles</span><span class="tag">SQLite</span><span class="tag">go2rtc</span><span class="tag">systemd</span><span class="tag">Debian</span><span class="tag">GitHub Actions</span></div>
+    </section>
+    <section id="decisoes" aria-labelledby="decisoes-titulo">
+      <div class="overline">04 / ENGENHARIA</div>
+      <h2 id="decisoes-titulo">Decisões e o que custaram</h2>
+      <div class="two">
+        <div class="card"><h3>Offline por padrão</h3><p>Nenhum mapa ou serviço de fora. O custo é manter e recortar os mapas localmente.</p></div>
+        <div class="card"><h3>Vídeo pelo Django</h3><p>O vídeo herda o login e as credenciais das câmeras ficam só no servidor; o go2rtc escuta apenas em 127.0.0.1. O custo é um salto a mais no caminho do vídeo.</p></div>
+        <div class="card"><h3>SQLite</h3><p>Suficiente para o volume e simples de copiar no backup. Não serve para muita escrita concorrente, e isso foi aceito.</p></div>
+        <div class="card"><h3>Entrega em pacotes reversíveis</h3><p>Cada mudança é um script com pré-checagens, backup, validação, idempotência e opção de rollback. Nada é alterado à mão no servidor.</p></div>
+      </div>
+    </section>
+    <section aria-labelledby="desafios">
+      <div class="overline">05 / DIAGNÓSTICO</div>
+      <h2 id="desafios">Problemas que precisei resolver</h2>
+      <div class="two">
+        <div class="card"><h3>Água cobrindo o mapa</h3><p>Uma área inteira aparecia como rio. Decodificando os tiles, a causa estava no dado, não no estilo. A correção foi feita na fonte, com uma máscara dirigida.</p></div>
+        <div class="card"><h3>Mapa sumia após reinício</h3><p>Em outros computadores, o mapa não carregava depois de reiniciar o servidor. O diagnóstico de serviços e portas apontou o firewall.</p></div>
+        <div class="card"><h3>Serviço falhando no boot</h3><p>Os serviços subiam antes de os usuários do domínio estarem resolvidos (erro 217/USER). Resolvido com dependência do <code>nss-user-lookup.target</code>.</p></div>
+        <div class="card"><h3>Vídeo no navegador</h3><p>O substream H.264 é entregue como MP4 pelo Django, sem transcodificação, e roda em qualquer navegador moderno.</p></div>
+      </div>
+    </section>
+    <section id="evidencias" aria-labelledby="evidencias-titulo">
+      <div class="overline">06 / EVIDÊNCIAS</div>
+      <h2 id="evidencias-titulo">Capturas da demonstração</h2>
+      <p>A demonstração é gerada a partir do sistema por um script de sanitização: cópia limpa, varredura automática de IPs, coordenadas, termos sensíveis e segredos, e troca de tudo por dados fictícios. O mapa usa uma área urbana qualquer, sem relação com o local real; os IPs são da faixa reservada para documentação.</p>
+      <figure class="shot"><img src="../img/cftv/mapa-claro.webp" loading="lazy" alt="Mapa em tema claro com oito câmeras fictícias, cones de cobertura e cores de status"><figcaption>Câmeras fictícias com cones de cobertura; a cor do ícone indica o status operacional.</figcaption></figure>
+      <figure class="shot"><img src="../img/cftv/painel-video-ao-vivo.webp" loading="lazy" alt="Painel lateral de uma câmera fictícia com vídeo sintético ao vivo, dados de direção, campo de visão e alcance, status e manutenção"><figcaption>Painel da câmera com vídeo ao vivo sintético, dados de cobertura, status, qualidade do cadastro e manutenção.</figcaption></figure>
+      <div class="two">
+        <figure class="shot"><img src="../img/cftv/mapa-escuro.webp" loading="lazy" alt="O mesmo mapa em tema escuro"><figcaption>Tema escuro, para uso em sala de monitoramento.</figcaption></figure>
+        <figure class="shot"><img src="../img/cftv/login.webp" loading="lazy" alt="Tela de login do Mapa CFTV"><figcaption>Acesso só com login; bloqueio após tentativas erradas.</figcaption></figure>
+      </div>
+    </section>
+    <section aria-labelledby="limites">
+      <div class="overline">07 / TRANSPARÊNCIA</div>
+      <h2 id="limites">Limites e próximos passos</h2>
+      <div class="warning">
+        <p><strong>Riscos aceitos na versão que rodou na rede interna:</strong> sem HTTPS, por ser uso restrito à rede interna, com bloqueio de login e auditoria como mitigação; servidor de desenvolvimento do Django; backup no mesmo disco.</p>
+        <p><strong>O que os testes não cobrem:</strong> vídeo real, geometria dos cones e o JavaScript do mapa.</p>
+        <p style="margin-bottom:0"><strong>Próximos passos, agora como projeto pessoal:</strong> modo produção (gunicorn e nginx) com HTTPS, cadastro de câmeras feito no próprio mapa e publicação do código da demonstração. Não apresento ganhos de tempo ou de escala sem números verificados.</p>
+      </div>
+    </section>
+    <section aria-labelledby="conclusao">
+      <div class="overline">08 / CONCLUSÃO</div>
+      <h2 id="conclusao">O que o projeto demonstra</h2>
+      <p>O Mapa CFTV junta infraestrutura e desenvolvimento: vídeo de câmeras IP, serviços Linux, mapas offline, controle de acesso e auditoria, entregues em pacotes reversíveis enquanto o sistema estava em uso. E mostra como publicar um trabalho feito sobre dados sensíveis sem expor nenhum deles.</p>
+      <div class="actions"><a class="button primary" href="../projetos.html">VER OUTROS PROJETOS →</a><a class="button" href="../index.html">RETORNAR AO L0·NOC ↗</a></div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap">L0·NOC · Portfólio profissional · Capturas de uma demonstração com dados fictícios. Mapa base © colaboradores do OpenStreetMap (ODbL).</div></footer>
+</body>
+</html>
