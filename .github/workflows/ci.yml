@@ -1,0 +1,114 @@
+name: CI
+
+# Uma checagem só para o portfólio: segredos, validação, build e testes de navegador.
+# Só lê o repositório; não publica nada. Quem publica é o GitHub Pages, a partir da main.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_VERSION: "1.55.0"
+  GITLEAKS_VERSION: "8.21.2"
+
+jobs:
+  portfolio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Segredos (gitleaks em todo o histórico)
+        run: |
+          set -euo pipefail
+          curl -sSfL -o /tmp/gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          tar -xzf /tmp/gitleaks.tgz -C /tmp gitleaks
+          /tmp/gitleaks git --no-banner --redact .
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: yarn
+          cache-dependency-path: frontend/yarn.lock
+
+      - name: Validar e compilar
+        working-directory: frontend
+        env:
+          CI: "true"
+        run: |
+          set -euo pipefail
+          corepack enable
+          corepack prepare yarn@1.22.22 --activate
+          python3 scripts/validate-static.py
+          yarn install --frozen-lockfile --non-interactive
+          yarn build
+          node scripts/validate-build.mjs
+
+      - name: Site publicado igual ao build
+        run: |
+          set -euo pipefail
+          # O Pages serve a raiz do repositório. Se frontend/ mudou e ninguém rodou
+          # scripts/build-publicar.sh, a mudança não chega ao site.
+          python3 - <<'PY'
+          import filecmp, os, sys
+          base = "frontend/build"
+          diferentes = []
+          for raiz, _, arquivos in os.walk(base):
+              for nome in arquivos:
+                  origem = os.path.join(raiz, nome)
+                  rel = os.path.relpath(origem, base)
+                  if not os.path.exists(rel) or not filecmp.cmp(origem, rel, shallow=False):
+                      diferentes.append(rel)
+          if diferentes:
+              print("A raiz está desatualizada em relação ao build. Rode scripts/build-publicar.sh e faça commit:")
+              print("\n".join("  " + d for d in sorted(diferentes)[:40]))
+              sys.exit(1)
+          print("Raiz publicada igual ao build.")
+          PY
+
+      - name: Instalar Playwright e Chromium
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock "playwright@${PLAYWRIGHT_VERSION}"
+          npx playwright install --with-deps chromium
+
+      - name: Teste do build (desktop e celular)
+        working-directory: frontend
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory build > /tmp/build-http.log 2>&1 &
+          echo $! > /tmp/build-http.pid
+          sleep 1
+          NODE_PATH="$GITHUB_WORKSPACE/node_modules" node tests/react-build-smoke.cjs
+          kill "$(cat /tmp/build-http.pid)"
+
+      - name: Teste do site publicado (desktop e celular)
+        run: |
+          set -euo pipefail
+          BUNDLE="$(find static/js -maxdepth 1 -type f -name 'main.*.js' | head -1)"
+          test -n "$BUNDLE" && node --check "$BUNDLE"
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/site-http.log 2>&1 &
+          sleep 1
+          node tests/portfolio-smoke.mjs
+
+      - name: Capturas de tela
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-ci
+          path: |
+            frontend/artifacts/
+            test-artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
