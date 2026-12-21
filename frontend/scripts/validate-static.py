@@ -34,7 +34,9 @@ for page in PAGES:
     if parsed.bad_alt:issues.append(f"{page.name}: {parsed.bad_alt} imagens sem alt")
     for u in parsed.urls:
         path=unquote(urlsplit(u).path)
-        if not (page.parent / path).resolve().is_file():
+        target = (page.parent / path).resolve()
+        if target.is_dir(): target = target / "index.html"
+        if not target.is_file():
             issues.append(f"{page.relative_to(PUB)}: URL local inválida {u}")
 print(f"Páginas verificadas: {len(PAGES)}. Erros: {len(issues)}")
 for issue in issues:print('FALHA:',issue)

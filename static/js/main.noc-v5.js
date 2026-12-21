@@ -180,6 +180,7 @@ function openPage(id){
    <h2>${titles[i]}</h2><p>${introText[i]}</p>${tags(pr.stack)}
    <div class="row">
    ${pr.caseStudy?link(new URL(pr.caseStudy,publicUrl).href,'Estudo completo','file','btn primary'):''}
+   ${pr.mapDemo?link(new URL(pr.mapDemo,publicUrl).href,'Abrir demo do mapa','camera'):''}
    ${pr.repo?link(pr.repo,'GitHub','git',pr.caseStudy?'btn':'btn primary'):''}</div>
    <figure><img src="${pr.cover}" alt="${titles[i]}"><figcaption>${['Ilustração da migração','Ilustração do projeto','Registro do laboratório','Ilustração do assistente','Captura do mapa com dados fictícios','Captura do projeto'][i]}</figcaption></figure>`)
  }else if(id==='terminal')terminal(saved?.remembered)

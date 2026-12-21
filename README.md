@@ -11,7 +11,7 @@ O GitHub Pages serve a raiz da branch main. Edite os arquivos em `frontend/publi
 - A página inicial usa `index.html`, `site.css` e `static/js/`.
 - `tour.js` controla o globo, as prévias e a reprodução. O mapa em `land.js` usa [Natural Earth](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson).
 - `network.js` e `main.noc-v5.js` controlam a topologia, as janelas e o terminal. Os dados do perfil estão em `profile.js`.
-- Os estudos de caso ficam em `casos/`. O endereço antigo `demos/mapa-cftv/` redireciona para o estudo de caso de CFTV.
+- Os estudos de caso ficam em `casos/`. A ficha do Mapa CFTV também oferece uma [demo independente](https://lteodoro780.github.io/demos/mapa-cftv/) com nove câmeras fictícias.
 
 Com Node.js 22 e Python 3, gere e valide a cópia publicada a partir da raiz.
 

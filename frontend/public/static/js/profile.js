@@ -85,7 +85,8 @@ const SERVICES = [
     ],
     "sla": null,
     "repo": "",
-    "caseStudy": "./casos/mapa-cftv.html"
+    "caseStudy": "./casos/mapa-cftv.html",
+    "mapDemo": "./demos/mapa-cftv/"
   }
 ];
 const SKILL_GROUPS = [
