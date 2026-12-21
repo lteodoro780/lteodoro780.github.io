@@ -198,7 +198,7 @@
  }
  function dismiss(){
   if(photo.hidden)return
-  playing=false;updatePlayer()
+  elapsed=0;updatePlayer()
   photo.hidden=true;earth.classList.remove('showing');orb.inert=false
   const spot=markers.get(routeFocus[step])
   sync()
@@ -208,7 +208,7 @@
  $('hidePhoto').onclick=dismiss
  small.addEventListener('change',()=>{orb.inert=!photo.hidden&&small.matches})
  const slide=$('slide'),intro=$('intro'),play=$('playTour'),steps=$('steps')
- let step=0,playing=false,elapsed=0,raf=0,last=0,visible=true
+ let step=0,elapsed=0,raf=0,last=0,visible=true
  const duration=10500
  const ticks=stages.map(([label],i)=>{
   const button=document.createElement('button')
@@ -217,15 +217,13 @@
   steps.append(button);return button
  })
  function updatePlayer(){
-  const resume=elapsed>0||(step>0&&step<stages.length-1)
-  play.innerHTML=icon(playing?'pause':'play')+(playing?'Pausar':resume?'Continuar':step===stages.length-1?'Recomeçar':'Apresentação')
-  play.setAttribute('aria-label',playing?'Pausar apresentação':resume?'Continuar apresentação':step===stages.length-1?'Recomeçar apresentação':'Iniciar apresentação')
-  steps.style.setProperty('--elapsed',playing||elapsed?elapsed/duration:1)
+  const resume=elapsed>0||step>0
+  play.innerHTML=icon(activeMotion?'pause':'play')+(activeMotion?'Pausar':resume?'Continuar':'Apresentação')
+  play.setAttribute('aria-label',activeMotion?'Pausar apresentação':resume?'Continuar apresentação':'Iniciar apresentação')
+  steps.style.setProperty('--elapsed',activeMotion||elapsed?elapsed/duration:1)
  }
- function show(index,automatic=false){
-  if(!automatic)playing=false
+ function show(index){
   step=(index+stages.length)%stages.length;elapsed=0
-  if(step===stages.length-1)playing=false
   target=directions[step]+Math.round((angle-directions[step])/360)*360
   if(!activeMotion)angle=target
   const [name,title,sub,desc,id,label]=stages[step]
@@ -243,38 +241,30 @@
   raf=0
   if(now-last>=(canvas.width<650?42:33)){
    const delta=last?now-last:0,dt=Math.min(delta,125);last=now
-   if(playing){
+   if(!held){
     elapsed+=delta
-    if(elapsed>=duration){show(step+1,true);return}
+    if(elapsed>=duration){show(step+1);return}
     steps.style.setProperty('--elapsed',elapsed/duration)
+    time+=dt*.001
    }
-   if(activeMotion){
-    if(!held)time+=dt*.001
-    angle+=(target-angle)*Math.min(1,.0045*dt);draw()
-   }
+   angle+=(target-angle)*Math.min(1,.0045*dt);draw()
   }
-  if(playing||activeMotion)raf=requestAnimationFrame(tick)
+  if(activeMotion)raf=requestAnimationFrame(tick)
  }
  function sync(){
   cancelAnimationFrame(raf);raf=0;last=0
   if($('home').hidden||$('tour').hidden||win.open||!visible||document.hidden)return
   resize();draw()
-  if(playing||activeMotion)raf=requestAnimationFrame(tick)
+  if(activeMotion)raf=requestAnimationFrame(tick)
  }
- function layout(autoplay=false){
+ function layout(){
   const network=location.hash==='#rede'
   $('scene').hidden=!network;$('tour').hidden=network
-  // Start only on arrival at the public globe. Keep deliberate pauses and
-  // direct navigation to the network or recruiter view under visitor control.
-  playing=autoplay===true&&activeMotion&&!network&&!$('home').hidden
-  show(0,playing)
+  show(0)
  }
  $('priorSlide').onclick=()=>show(step-1)
  $('nextSlide').onclick=()=>show(step+1)
- play.onclick=()=>{
-  if(step===stages.length-1)show(0)
-  playing=!playing;updatePlayer();sync()
- }
+ play.onclick=()=>setMotion(!activeMotion)
  $('seeNetwork').onclick=()=>{
   history.replaceState(null,'',location.pathname+location.search+'#rede')
   layout();menu(false);devices[0].focus({preventScroll:true})
@@ -293,7 +283,7 @@
  orb.onpointerdown=e=>{
   if(e.button!==0||!e.isPrimary)return
   held={x:e.clientX,y:e.clientY,start:angle,id:e.pointerId,moved:false}
-  if(playing){playing=false;updatePlayer()}
+  if(activeMotion){elapsed=0;updatePlayer()}
  }
  orb.onpointermove=e=>{
   if(!held||held.id!==e.pointerId)return
@@ -315,12 +305,13 @@
   else if(origin&&Math.hypot(px-origin[0],py-origin[1])<26)show(8)
   else show(step+1)
  }
- orb.onpointercancel=orb.onlostpointercapture=()=>{held=null}
- document.addEventListener('nocchange',()=>{
-  if(playing&&(win.open||$('home').hidden||!activeMotion)){playing=false;updatePlayer()}
-  sync()
- })
+ // A short drag can end outside the globe before pointer capture starts.
+ function release(e){if(held?.id===e.pointerId)held=null}
+ window.addEventListener('pointerup',release)
+ window.addEventListener('pointercancel',release)
+ orb.onlostpointercapture=release
+ document.addEventListener('nocchange',()=>{updatePlayer();sync()})
  new ResizeObserver(sync).observe(earth)
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(earth)
- layout(true)
+ layout()
 })()

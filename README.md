@@ -2,7 +2,7 @@
 
 [Portfólio](https://lteodoro780.github.io/) · [Rede](https://lteodoro780.github.io/#rede) · [Recrutador](https://lteodoro780.github.io/#recrutador)
 
-A apresentação começa ao abrir o globo. São nove etapas de 10,5 segundos, com parada no contato. Arraste para girar, use as setas para navegar ou escolha um marcador para ver uma imagem. A preferência por movimento reduzido e a pausa das animações são respeitadas. As rotas ilustram o portfólio e os projetos usam dados de demonstração.
+A apresentação começa ao abrir o globo. São nove etapas de 10,5 segundos, em ciclo contínuo. Depois de Contato, a apresentação volta ao início. Arraste para girar, use as setas para navegar ou escolha um marcador para ver uma imagem. O botão entre as setas pausa e retoma a apresentação e o globo. A preferência por movimento reduzido é respeitada. As rotas ilustram o portfólio e os projetos usam dados de demonstração.
 
 ## Publicação
 
