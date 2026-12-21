@@ -62,8 +62,8 @@
     "zod": "3.24.4"
   },
   "scripts": {
-    "start": "craco start",
-    "build": "craco build",
+    "start": "python3 -m http.server 3000 --bind 127.0.0.1 --directory public",
+    "build": "node scripts/build-static.mjs",
     "test": "craco test"
   },
   "browserslist": {

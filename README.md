@@ -1,52 +1,31 @@
-# L0·NOC — portfólio de Luis O. Florencio
+# L0·NOC V5 — Luis O. Florencio
 
-Portfólio de **Analista de Infraestrutura de TI** publicado em **https://lteodoro780.github.io/**.
+[Portfólio](https://lteodoro780.github.io/) · [Rede](https://lteodoro780.github.io/#rede) · [Recrutador](https://lteodoro780.github.io/#recrutador)
 
-A página inicial é um "desktop" de NOC: ícones abrem janelas (Sobre, Estudos de caso, Laboratório, Competências, Carreira, Contato, Galeria) e uma pilha 3D mostra as quatro áreas de atuação (L0 suporte e redes, L1 Windows Server e AD, L2 Linux e monitoramento, L3 automação e IA local). Cada camada leva à janela correspondente.
+A apresentação começa ao abrir o globo. São nove etapas de 10,5 segundos, com parada no contato. Arraste para girar, use as setas para navegar ou escolha um marcador para ver uma imagem. A preferência por movimento reduzido e a pausa das animações são respeitadas. As rotas ilustram o portfólio e os projetos usam dados de demonstração.
 
-## O que tem aqui
+## Publicação
 
-| Caminho | Conteúdo |
-|---|---|
-| `frontend/src/` | Código-fonte React (desktop, janelas, pilha 3D, conteúdo em `content.js`) |
-| `frontend/public/` | Páginas estáticas: estudos de caso (`casos/`), `projetos.html`, `curriculo.html`, `bastidores.html`, `404.html`, imagens |
-| raiz (`index.html`, `static/`, `casos/`…) | **Build publicado** pelo GitHub Pages (main / root). Não edite à mão: gere com o script abaixo |
-| `tests/portfolio-smoke.mjs` | Teste de fumaça do site publicado (rotas, celular e desktop) |
-| `frontend/tests/react-build-smoke.cjs` | Teste de fumaça do build React (pilha 3D, navegação, celular) |
-| `scripts/build-publicar.sh` | Gera o build e copia para a raiz |
+O GitHub Pages serve a raiz da branch main. Edite os arquivos em `frontend/public/`. A versão anterior em React fica em `frontend/src/` apenas como histórico. A V5 usa HTML, CSS e JavaScript e inclui as fontes localmente.
 
-## Rodar e publicar
+- A página inicial usa `index.html`, `site.css` e `static/js/`.
+- `tour.js` controla o globo, as prévias e a reprodução. O mapa em `land.js` usa [Natural Earth](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson).
+- `network.js` e `main.noc-v5.js` controlam a topologia, as janelas e as simulações. Os dados do perfil estão em `profile.js`.
+- Os estudos de caso e a demonstração do Mapa CFTV permanecem em `casos/` e `demos/mapa-cftv/`.
 
-Requer Node.js 22 e Yarn 1.22 (`corepack enable && corepack prepare yarn@1.22.22 --activate`).
+Com Node.js 22 e Python 3, gere e valide a cópia publicada a partir da raiz.
 
-```bash
-# desenvolvimento
-cd frontend && yarn install && yarn start
-
-# gerar o build e atualizar a raiz (o que o Pages publica)
+```sh
 ./scripts/build-publicar.sh
-
-# conferir localmente
-python3 -m http.server 8765        # na raiz; abra http://127.0.0.1:8765/
+python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Testes (com o servidor local acima rodando e o Playwright instalado):
+Em outro terminal, com o servidor ativo, teste a versão de desktop e celular.
 
-```bash
+```sh
+npm install --no-save --no-package-lock playwright@1.55.0
+npx playwright install chromium
 node tests/portfolio-smoke.mjs
-cd frontend && node tests/react-build-smoke.cjs
 ```
 
-Fluxo recomendado: trabalhe numa branch, rode o script e os testes, abra um pull request e só então mescle na `main`. O Pages publica a `main` em 1 a 2 minutos; o navegador pode guardar a versão anterior por alguns minutos (Ctrl+F5).
-
-## Decisões
-
-- **Funciona sem JavaScript:** o `index.html` traz nome, cargo, resumo e links em HTML; o React substitui esse bloco ao carregar. Robôs de busca, prévias de link e ferramentas de triagem leem o conteúdo.
-- **Movimento respeita o sistema:** com "reduzir movimento" ligado (`prefers-reduced-motion`), a flutuação, a inclinação pelo mouse e os pacotes de dados param. No Linux isso vem de `gtk-enable-animations`; no Windows, de "Efeitos de animação".
-- **Rótulos fora do contexto 3D:** conteúdo dentro da pilha com `preserve-3d` quebrava a composição no Chromium; os rótulos ficam numa camada plana e seguem um marcador vazio no canto de cada placa.
-- **Teclado:** Esc fecha a janela em foco (ou o menu), o foco entra na janela aberta e volta para quem a abriu.
-- **Honestidade do conteúdo:** os estudos de caso descrevem versões públicas sanitizadas, separam o que foi validado do que não foi e não apresentam métricas sem fonte.
-
-## Contato
-
-lteodoro780@gmail.com · [GitHub](https://github.com/lteodoro780)
+Confira o diff da fonte e da raiz, abra um pull request e aguarde os testes antes de mesclar. Para voltar ao conteúdo anterior à V5, reverta o commit de publicação pelo GitHub. A branch [backup/pre-noc-v5-915c277](https://github.com/lteodoro780/lteodoro780.github.io/tree/backup/pre-noc-v5-915c277) guarda o estado original.

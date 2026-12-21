@@ -1,6 +1,9 @@
-<!doctype html><html lang="pt-BR"><head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta name="theme-color" content="#0A0D14"/>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050d13">
 <title>Luis O. Florencio — Analista de Infraestrutura de TI | L0·NOC</title>
 <meta name="description" content="Analista de Infraestrutura de TI em Três Corações, MG. Linux, Windows Server, Active Directory, Zabbix, GLPI e automação. Estudos de caso e currículo."/>
 <meta name="author" content="Luis O. Florencio"/>
@@ -20,29 +23,134 @@
 <meta name="twitter:description" content="Linux, Windows Server, Active Directory, Zabbix e automação. Estudos de caso e currículo."/>
 <meta name="twitter:image" content="https://lteodoro780.github.io/og-cover.png"/>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Luis O. Florencio","jobTitle":"Analista de Infraestrutura de TI","url":"https://lteodoro780.github.io/","address":{"@type":"PostalAddress","addressLocality":"Três Corações","addressRegion":"MG","addressCountry":"BR"},"sameAs":["https://github.com/lteodoro780"]}</script>
-<link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon.svg"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<style>body{margin:0;background:#06131b;color:#e2e8f0}.static-fallback{box-sizing:border-box;max-width:42rem;margin:0 auto;padding:2.5rem 1.25rem;font:15px/1.65 ui-monospace,Menlo,Consolas,monospace}.static-fallback h1{margin:0 0 .25rem;font-size:2rem;line-height:1.1;color:#f8fafc}.static-fallback h2{margin:1.75rem 0 .5rem;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#94a3b8}.static-fallback .role{margin:0 0 1rem;color:#34d399}.static-fallback a{color:#6ee7b7}.static-fallback ul{margin:0;padding-left:1.1rem}</style>
-</head><body><div id="root"><main class="static-fallback">
-<noscript><p>O desktop interativo precisa de JavaScript. Esta é a versão em texto do portfólio.</p></noscript>
-<h1>Luis O. Florencio</h1>
-<p class="role">Analista de Infraestrutura de TI · Três Corações, MG · Brasil</p>
-<p>Sou Analista de Infraestrutura de TI, formado em Análise e Desenvolvimento de Sistemas. Atuo desde 2021 com Linux, Windows Server, redes, Active Directory, GPO e monitoramento. Liderei a migração de mais de 300 estações para Kubuntu integrado ao Active Directory e desenvolvi o Sistema de Selos em Django. Automatizo rotinas com PowerShell, Bash e Python.</p>
-<h2>Estudos de caso</h2>
-<ul>
-<li><a href="./casos/migracao-kubuntu.html">Migração Kubuntu</a>: liderança da migração de mais de 300 estações para Kubuntu integrado ao Active Directory, com GPO no Linux.</li>
-<li><a href="./casos/sistema-de-selos.html">Sistema de Selos</a>: gestão veicular em Python e Django, com QR Code, importações e ocorrências.</li>
-<li><a href="./casos/sentinela-ai.html">SENTINELA</a>: assistente de IA local com Docker, Ollama e Open WebUI para apoio ao suporte.</li>
-<li><a href="./casos/sala-vanguardeira.html">Sala Vanguardeira</a>: reaproveitamento de mais de 60 TV Boxes ARM como estações Linux/Armbian.</li>
-</ul>
-<h2>Links</h2>
-<ul>
-<li><a href="./curriculo.html">Currículo</a></li>
-<li><a href="./projetos.html">Todos os projetos</a></li>
-<li><a href="https://github.com/lteodoro780">GitHub</a></li>
-<li><a href="https://linkedin.com/in/luis-o-florencio">LinkedIn</a></li>
-<li><a href="mailto:lteodoro780@gmail.com?subject=Contato%20via%20L0-NOC">lteodoro780@gmail.com</a></li>
-</ul>
-</main></div></body></html>
+<link rel="icon" href="favicon.svg?v=5">
+<link rel="preload" href="fonts/SpaceGrotesk_700Bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" as="image" href="img/network.webp">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<canvas id="terrain" aria-hidden="true"></canvas>
+<header>
+ <div class="wrap">
+ <button class="brand" data-go="home" aria-label="L0 NOC, início"><img src="favicon.svg?v=5" alt="">L0<span>·</span>NOC</button>
+ <nav id="primary" aria-label="Navegação principal">
+  <button data-go="home" class="current">Início</button>
+  <button data-go="work">Projetos</button>
+  <button data-go="career">Experiência</button>
+  <button data-go="contact">Contato</button>
+ </nav>
+ <div class="modes" role="group" aria-label="Modo de navegação">
+  <button id="immersive" data-ico="cube" aria-pressed="true">Imersivo</button>
+  <button id="recruit" data-ico="person" aria-pressed="false">Recrutador</button>
+ </div>
+ <button data-ico="menu" id="menu" aria-controls="primary" aria-label="Menu" aria-expanded="false"></button>
+ </div>
+</header>
+<main>
+ <div id="home" class="wrap">
+  <section class="intro" id="intro">
+   <button class="availability" data-go="contact"><i></i>Disponível para contato</button>
+   <h1>Luis O. <br>Florencio<span aria-hidden="true">_</span></h1>
+   <h2>Analista de Infraestrutura de TI</h2>
+   <p>Atuo com Linux, Windows Server, redes e automação desde 2021. Liderei a migração de <strong>mais de 300 estações</strong> para Kubuntu com Active Directory.</p>
+   <div class="buttons">
+    <a href="./projetos.html" class="btn primary" data-ico="grid" data-go="work">Ver projetos</a>
+    <a href="curriculo.html" class="btn" data-ico="file" target="_blank" rel="noopener">Currículo</a>
+   </div>
+  </section>
+  <section class="intro slide" id="slide" aria-live="polite" aria-atomic="true" hidden></section>
+  <section id="tour" aria-label="Apresentação do portfólio">
+   <div id="earth">
+    <div id="orb">
+     <canvas id="sphere" title="Clique para avançar ou arraste para girar" role="img" aria-label="Globo de projetos com rotas ilustrativas a partir de Três Corações, Minas Gerais"></canvas>
+     <div id="spots" role="group" aria-label="Projetos e experiência no globo"></div>
+     <button type="button" id="place" aria-label="Mostrar contato de Luis em Três Corações">Três Corações, MG</button>
+    </div>
+    <div id="photo" hidden>
+     <button type="button" id="openPhoto" aria-haspopup="dialog">
+      <img id="shot" alt="">
+      <span><b id="photoName"></b><span id="photoAction"></span></span>
+     </button>
+     <button type="button" id="hidePhoto" data-ico="x" aria-label="Fechar prévia" title="Fechar prévia"></button>
+    </div>
+   </div>
+   <div id="tourControls">
+    <div id="steps" aria-label="Etapas da apresentação"></div>
+    <div class="player">
+     <button id="priorSlide" aria-label="Etapa anterior" title="Etapa anterior" data-ico="back"></button>
+     <button id="playTour"></button>
+     <button id="nextSlide" aria-label="Próxima etapa" title="Próxima etapa" data-ico="back"></button>
+     <span class="divider"></span>
+     <button id="seeNetwork" data-ico="network">Ver rede</button>
+    </div>
+   </div>
+  </section>
+  <section hidden id="scene" aria-label="Projetos na topologia de rede">
+   <div id="topology">
+    <svg class="cables" aria-hidden="true" viewBox="0 0 900 650" preserveAspectRatio="none">
+     <path data-id="0" d="M367 281V253L245 192V177"/>
+     <path data-id="1" d="M533 281V253L654 192V177"/>
+     <path data-id="2" d="M328 345H283L252 329H179"/>
+     <path data-id="4" d="M572 345H617L648 329H747"/>
+     <path data-id="5" d="M395 371V443L334 474V530L292 551"/>
+     <path data-id="3" d="M505 371V443L566 474V530L599 547"/>
+    </svg>
+    <button class="device kubuntu" data-go="project0" aria-haspopup="dialog"><i></i><span>Kubuntu</span></button>
+    <button class="device selos" data-go="project1" aria-haspopup="dialog"><i></i><span>Sistema de Selos</span></button>
+    <button class="device sala" data-go="project2" aria-haspopup="dialog"><i></i><span>Vanguardeira</span></button>
+    <button class="device hub" data-go="work" aria-haspopup="dialog" aria-label="Switch central, ver todos os projetos" title="Ver todos os projetos"><i></i></button>
+    <button class="device cftv" data-go="project4" aria-haspopup="dialog"><i></i><span>Mapa CFTV</span></button>
+    <button class="device lamina" data-go="project5" aria-haspopup="dialog"><i></i><span>Lâmina Rubra</span></button>
+    <button class="device sentinela" data-go="project3" aria-haspopup="dialog"><i></i><span>Sentinela</span></button>
+   </div>
+   <div class="hint"><button id="seeEarth" data-ico="back">Voltar ao globo</button><span class="divider"></span><span>Selecione um dispositivo</span></div>
+  </section>
+ </div>
+ <div id="resume" class="wrap" hidden></div>
+</main>
+<footer>
+ <div class="wrap">
+  <div class="task">
+   <button aria-keyshortcuts="Control+k Meta+k" data-go="terminal" id="console" data-ico="term">Terminal <kbd>Ctrl K</kbd></button>
+   <span class="divider"></span>
+   <a href="https://github.com/lteodoro780" data-ico="git" aria-label="GitHub" title="GitHub" target="_blank" rel="noopener"></a>
+   <a href="https://www.linkedin.com/in/luis-o-florencio/" data-ico="linkedin" aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noopener"></a>
+   <button data-ico="mail" data-go="contact" aria-label="E-mail e contato" title="E-mail e contato"></button>
+   <div id="minimized"></div>
+  </div>
+  <div class="status">
+   <button id="motion" aria-label="Pausar animações" data-ico="pause" title="Pausar animações"></button>
+   <button id="expand" aria-label="Tela cheia" data-ico="expand" title="Tela cheia"></button>
+   <span class="divider"></span>
+   <span class="loc" data-ico="pin">Três Corações, MG</span>
+   <time id="clock" title="Horário de Brasília"></time>
+  </div>
+ </div>
+</footer>
+<dialog aria-labelledby="winTitle">
+ <div id="winBar"><button id="previous" title="Voltar" aria-label="Voltar"></button><div id="winTitle"></div><div id="winTools">
+ <button id="min" data-ico="minus" title="Minimizar" aria-label="Minimizar"></button>
+ <button id="max" data-ico="box" title="Maximizar" aria-label="Maximizar"></button>
+ <button id="close" data-ico="x" title="Fechar" aria-label="Fechar"></button></div></div>
+ <div id="content"></div>
+</dialog>
+<noscript>
+<style>#scene,#tour,header,.status,.task button,.availability,footer{display:none}#home{display:block;min-height:0}.intro{padding-bottom:0}main{flex:0}.offline{padding-block:32px}.offline a{color:var(--green);display:table;margin:16px 0}</style>
+<section class="wrap offline"><h2>Estudos de caso</h2>
+<a href="./casos/migracao-kubuntu.html">Migração Kubuntu</a>
+<a href="./casos/sistema-de-selos.html">Sistema de Selos</a>
+<a href="./casos/sala-vanguardeira.html">Sala Vanguardeira</a>
+<a href="./casos/sentinela-ai.html">Sentinela</a>
+<a href="./casos/mapa-cftv.html">Mapa CFTV</a>
+<a href="https://github.com/lteodoro780/lamina-rubra">Lâmina Rubra</a>
+<a href="mailto:lteodoro780@gmail.com">lteodoro780@gmail.com</a>
+<a href="https://www.linkedin.com/in/luis-o-florencio/">LinkedIn</a>
+<a href="https://github.com/lteodoro780">GitHub</a>
+</section></noscript>
+<script src="static/js/profile.js"></script>
+<script src="static/js/network.js"></script>
+<script src="static/js/main.noc-v5.js"></script>
+<script src="static/js/land.js"></script>
+<script src="static/js/tour.js"></script>
+</body>
+</html>
