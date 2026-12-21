@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="escuro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa CFTV | Demonstração</title>
+  <meta name="description" content="Demonstração do Mapa CFTV no navegador: câmeras fictícias num mapa com cones de cobertura, pontos cegos, painel com vídeo sintético, perfis de acesso e auditoria.">
+  <meta name="robots" content="index,follow">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Login -->
+  <section id="login" class="login" aria-labelledby="login-titulo">
+    <form id="login-form" class="login-card" autocomplete="off">
+      <div class="logo">◉ Mapa CFTV</div>
+      <h1 id="login-titulo">Entrar</h1>
+      <p class="muted">Demonstração com dados fictícios. Escolha um perfil para ver o que cada um pode fazer.</p>
+      <label>Perfil
+        <select id="login-perfil">
+          <option value="operador">Operador · só consulta</option>
+          <option value="editor" selected>Editor · altera câmeras</option>
+          <option value="admin">Administrador · tudo, inclusive auditoria</option>
+        </select>
+      </label>
+      <label>Usuário <input id="login-usuario" value="demo" readonly></label>
+      <label>Senha <input id="login-senha" type="password" value="demonstracao" readonly></label>
+      <button type="submit" class="btn primario">Entrar</button>
+      <p class="aviso">No sistema original o login é validado no servidor (Django), com bloqueio após 5 tentativas erradas. Aqui tudo roda no seu navegador e nada é enviado.</p>
+    </form>
+  </section>
+
+  <!-- App -->
+  <div id="app" class="app" hidden>
+    <header class="topo">
+      <div class="marca">◉ Mapa CFTV <span class="selo">DEMO · DADOS FICTÍCIOS</span></div>
+      <div class="ferramentas">
+        <input id="busca" type="search" placeholder="Buscar câmera, setor ou IP…" aria-label="Buscar câmera">
+        <select id="filtro" aria-label="Filtrar por status">
+          <option value="todos">Todos os status</option>
+          <option value="operacional">Operacional</option>
+          <option value="manutencao">Manutenção</option>
+          <option value="offline">Offline</option>
+        </select>
+        <label class="chk"><input id="ver-cones" type="checkbox" checked> Cones</label>
+        <label class="chk"><input id="ver-cegos" type="checkbox"> Pontos cegos</label>
+        <button id="btn-tema" class="btn" type="button" aria-label="Alternar tema">◐ Tema</button>
+        <button id="btn-csv" class="btn" type="button">⇩ CSV</button>
+        <button id="btn-auditoria" class="btn" type="button">Auditoria</button>
+        <span id="usuario" class="usuario"></span>
+        <button id="btn-sair" class="btn" type="button">Sair</button>
+      </div>
+    </header>
+
+    <div class="corpo">
+      <aside class="lista" aria-label="Inventário">
+        <div class="resumo" id="resumo"></div>
+        <ul id="lista-cameras"></ul>
+      </aside>
+      <main class="mapa-wrap">
+        <div id="mapa" role="application" aria-label="Mapa do campus fictício"></div>
+        <div class="legenda">
+          <span><i class="dot op"></i>Operacional</span>
+          <span><i class="dot ma"></i>Manutenção</span>
+          <span><i class="dot of"></i>Offline</span>
+          <span id="legenda-cegos" hidden><i class="sq"></i>Ponto cego</span>
+        </div>
+        <div id="cobertura" class="cobertura" hidden></div>
+      </main>
+      <aside id="painel" class="painel" hidden aria-label="Detalhes da câmera">
+        <button id="fechar-painel" class="fechar" type="button" aria-label="Fechar painel">✕</button>
+        <h2 id="p-titulo"></h2>
+        <p id="p-sub" class="muted"></p>
+        <div class="video">
+          <canvas id="video" width="640" height="360" aria-label="Vídeo ao vivo sintético"></canvas>
+        </div>
+        <dl class="dados" id="p-dados"></dl>
+        <div class="grupo">
+          <h3>Cobertura</h3>
+          <label>Direção <output id="o-direcao"></output><input id="e-direcao" type="range" min="0" max="359"></label>
+          <label>Campo de visão <output id="o-fov"></output><input id="e-fov" type="range" min="20" max="140"></label>
+          <label>Alcance <output id="o-alcance"></output><input id="e-alcance" type="range" min="20" max="200"></label>
+        </div>
+        <div class="grupo">
+          <h3>Status operacional</h3>
+          <select id="e-status">
+            <option value="operacional">Operacional</option>
+            <option value="manutencao">Manutenção</option>
+            <option value="offline">Offline</option>
+          </select>
+          <h3>Próxima manutenção</h3>
+          <input id="e-manutencao" type="date">
+          <p id="p-qualidade" class="qualidade"></p>
+          <p id="p-permissao" class="aviso" hidden>Perfil Operador: só consulta. Entre como Editor para alterar.</p>
+        </div>
+      </aside>
+    </div>
+
+    <div id="auditoria" class="modal" hidden role="dialog" aria-labelledby="aud-titulo">
+      <div class="modal-card">
+        <button class="fechar" type="button" data-fechar aria-label="Fechar">✕</button>
+        <h2 id="aud-titulo">Auditoria desta sessão</h2>
+        <p class="muted">Cada alteração registra quem, quando, o campo e os valores. Senhas nunca são registradas.</p>
+        <div id="aud-corpo"></div>
+      </div>
+    </div>
+
+    <footer class="rodape">
+      Recriação para navegador com dados fictícios. O sistema original roda em Django, com mapa offline (PMTiles) e vídeo pelo go2rtc.
+      <a href="../../casos/mapa-cftv.html">Ver estudo de caso</a>
+    </footer>
+  </div>
+
+  <script src="vendor/maplibre-gl.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
