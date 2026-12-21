@@ -12,13 +12,21 @@ async function smoke(browser, artifacts, width, height) {
   const click = selector=>page.locator(selector).click();
   const fits = async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Rolagem horizontal');
   const capture=async name=>page.screenshot({path:artifacts+'/'+name+'-'+width+'.png',fullPage:true});
-  async function noSimulator(){
-    assert.equal(await page.locator('[data-go^="demo"], #sim, a[href*="/demos/"]').count(),0);
+  const demoUrl=base+'/demos/mapa-cftv/';
+  async function checkProjectLinks(hasMap=false){
+    assert.equal(await page.locator('[data-go^="demo"], #sim').count(),0);
+    const demos=page.locator('a[href*="/demos/"]');
+    assert.equal(await demos.count(),hasMap?1:0);
+    if(hasMap){
+      assert.equal(await demos.evaluate(a=>a.href),demoUrl);
+      assert.equal(await demos.getAttribute('target'),'_blank');
+      assert.match(await demos.innerText(),/abrir demo do mapa/i);
+    }
   }
   async function visit(route){
     const res=await page.goto(base+route,{waitUntil:'domcontentloaded'});
     assert.equal(res.status(),200,route);
-    await noSimulator();
+    await checkProjectLinks(route==='/projetos.html'||route==='/casos/mapa-cftv.html');
     await fits();
   }
   try {
@@ -58,7 +66,7 @@ async function smoke(browser, artifacts, width, height) {
     await capture('rede');
     await click('.device.cftv');
     assert.match(await page.locator('dialog h2').innerText(),/Mapa CFTV/);
-    await noSimulator();
+    await checkProjectLinks(true);
     assert.equal(await page.locator('dialog .btn.primary').getAttribute('href'),base+'/casos/mapa-cftv.html');
     await click('#close');
     await click('#seeEarth');
@@ -73,7 +81,7 @@ async function smoke(browser, artifacts, width, height) {
     assert.match(await page.locator('#out').innerText(),/Comando desconhecido/);
     await page.getByRole('button',{name:'open cftv',exact:true}).click();
     assert.match(await page.locator('dialog h2').innerText(),/Mapa CFTV/);
-    await noSimulator();
+    await checkProjectLinks(true);
     await click('#previous');
     assert.ok(await page.locator('#cmd').isVisible());
     await click('#close');
@@ -84,7 +92,7 @@ async function smoke(browser, artifacts, width, height) {
     const cases=['migracao-kubuntu','sistema-de-selos','sala-vanguardeira','sentinela-ai','mapa-cftv'];
     for(let i=0;i<6;i++){
       await click('#resume [data-go="project'+i+'"]');
-      await noSimulator();
+      await checkProjectLinks(i===4);
       const target=i===5?'https://github.com/lteodoro780/lamina-rubra':base+'/casos/'+cases[i]+'.html';
       assert.equal(await page.locator('dialog .btn.primary').getAttribute('href'),target);
       assert.doesNotMatch(await page.locator('dialog').innerText(),/simula|abrir mapa/i);
@@ -106,9 +114,35 @@ async function smoke(browser, artifacts, width, height) {
       await page.locator('h1').first().waitFor();
       await capture(id);
     }
-    await page.goto(base+'/demos/mapa-cftv/index.html');
-    await page.waitForURL(base+'/casos/mapa-cftv.html');
-    await noSimulator();
+    const [demo]=await Promise.all([
+      page.waitForEvent('popup'),
+      click('a[href*="/demos/"]')
+    ]);
+    demo.on('pageerror',error=>errors.push(error.message));
+    await demo.waitForURL(demoUrl);
+    async function checkMap(selector){
+      await demo.locator('#login-form .entrar').click({timeout:10000});
+      await demo.locator('body[data-pronto="1"]').waitFor({timeout:20000});
+      assert.equal(await demo.locator(selector+' .cam').count(),9);
+      await demo.locator('#busca').fill('CAM-DEMO-01');
+      await demo.locator('#busca').press('Enter');
+      assert.equal(await demo.locator('#p-titulo').innerText(),'CAM-DEMO-01');
+      await demo.locator('#fechar-painel').click();
+    }
+    await checkMap('#mapa.maplibregl-map');
+    // Reproduce a browser without WebGL, preserving the normal 2D canvas.
+    await demo.addInitScript(()=>{
+      const original=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(type,...args){
+        return type.includes('webgl')?null:original.call(this,type,...args);
+      };
+    });
+    await demo.reload();
+    await checkMap('#mapa.plano');
+    await demo.locator('#btn-controles').click();
+    await demo.locator('#c-cegos').check();
+    assert.match(await demo.locator('#cobertura').innerText(),/% do campus coberto/);
+    await demo.close();
     await visit('/bastidores.html');
     assert.equal(await page.locator('figure.photo').count(),10);
     await click('[data-filter="Hardware"]');
