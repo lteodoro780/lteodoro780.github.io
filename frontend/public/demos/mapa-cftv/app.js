@@ -82,7 +82,7 @@
   const marcadores = {};
   let perfil = "admin", modo = "visualizacao", tema = "escuro", base = "mapa", tresD = true;
   let selecionada = null, movendo = false, pausado = false, aba = "vivo";
-  let mapa = null;
+  let mapa = null, plano = null;
 
   /* ---------- Geometria ---------- */
   function dentro([x, y], pts) {
@@ -221,6 +221,7 @@
     };
   }
   function pintar() {
+    if (plano) return atualizar();
     const p = PALETAS[base === "satelite" ? "satelite" : tema];
     const set = (l, k, v) => mapa.setPaintProperty(l, k, v);
     set("fundo", "background-color", p.fundo); set("quadras", "fill-color", p.quadra); set("campus", "fill-color", p.campus);
@@ -232,6 +233,7 @@
 
   const limitesCampus = () => [toLL([-25, -25]), toLL([355, 255])];
   function vistaInicial(anim) {
+    if (plano) { plano.limites = null; return atualizar(); }
     const cel = window.innerWidth <= 760;
     const pad = cel
       ? { top: 170, bottom: selecionada ? window.innerHeight * 0.58 + 10 : 30, left: 10, right: 10 }
@@ -241,12 +243,96 @@
     mapa.easeTo({ pitch: tresD ? 55 : 0, bearing: tresD ? -18 : 0, duration: anim ? 700 : 0 });
   }
 
-  function iniciarMapa() {
-    mapa = new maplibregl.Map({
-      container: "mapa", style: estilo(), center: toLL([165, 115]), zoom: 17,
-      attributionControl: false, maxPitch: 70,
-      maxBounds: [toLL([-500, -450]), toLL([850, 700])],
+  // Sem WebGL, desenha no Canvas 2D com os mesmos dados, cones e marcadores.
+  function iniciarPlano() {
+    const el = document.createElement("canvas");
+    const host = $("mapa");
+    host.replaceChildren(el);
+    host.className = "plano";
+    plano = { el, limites: null };
+    tresD = false;
+    $("btn-3d").hidden = true;
+    cameras.forEach(criarMarcador);
+    el.addEventListener("click", e => {
+      if (movendo) moverPara((e.offsetX - plano.x) / plano.k, (plano.y - e.offsetY) / plano.k);
     });
+    new ResizeObserver(atualizar).observe(host);
+    atualizar();
+    document.body.dataset.pronto = "1";
+    toast("Mapa em 2D · WebGL indisponível neste navegador.");
+  }
+
+  function desenharPlano(cones, cegos) {
+    const { el, limites } = plano;
+    const w = $("mapa").clientWidth, h = $("mapa").clientHeight;
+    if (!w || !h) return;
+    const pixel = Math.min(2, devicePixelRatio || 1);
+    el.width = w * pixel;
+    el.height = h * pixel;
+    const ctx = el.getContext("2d");
+    ctx.scale(pixel, pixel);
+    const pequeno = w <= 760;
+    const topo = pequeno ? 205 : 120;
+    const direita = selecionada && !pequeno ? 400 : 0;
+    const fundo = selecionada && pequeno ? h * .58 : 45;
+    const [x0, y0, x1, y1] = limites || [-25, -25, 355, 255];
+    const k = Math.max(.3, Math.min((w - direita - 16)/(x1-x0), (h - topo - fundo)/(y1-y0)));
+    const x = (w - direita - (x0+x1)*k)/2, y = (h + topo - fundo + (y0+y1)*k)/2;
+    Object.assign(plano, { x, y, k });
+    const p = PALETAS[base === "satelite" ? "satelite" : tema];
+    ctx.fillStyle = p.fundo;
+    ctx.fillRect(0,0,w,h);
+    ctx.lineJoin = ctx.lineCap = "round";
+    function forma(pts, cor, borda, largura=1) {
+      ctx.beginPath();
+      for (const [px,py] of pts) ctx.lineTo(x+px*k,y-py*k);
+      if (cor) { ctx.closePath(); ctx.fillStyle = cor; ctx.fill(); }
+      if (borda) { ctx.lineWidth = largura; ctx.strokeStyle = borda; ctx.stroke(); }
+    }
+    quadras.forEach(q => forma(q, p.quadra));
+    forma(D.campus, p.campus);
+    [...parques,...D.verdes].forEach(v => forma(v, p.verde));
+    D.estacionamentos.forEach(v => forma(v, p.estac));
+    D.agua.forEach(v => forma(v, p.agua));
+    ruas.forEach(v => forma(v, null, p.via, 14*k));
+    D.vias.forEach(v => forma(v.pts, null, p.via, v.largura*k));
+    ctx.setLineDash([5,4]);
+    forma([...D.campus,D.campus[0]], null, p.muro, 1.5);
+    ctx.setLineDash([]);
+    todosPredios.forEach(b => forma(b.pts, b.campus ? p.ext : p.lote, p.ext));
+    if ($("c-predios").checked) {
+      ctx.font = "11px system-ui";
+      ctx.fillStyle = tema === "claro" ? "#334155" : "#ccd4df";
+      ctx.textAlign = "center";
+      for (const b of D.predios) {
+        const centro = i => b.pts.reduce((t,pt)=>t+pt[i],0)/b.pts.length;
+        ctx.fillText(b.nome, x+centro(0)*k, y-centro(1)*k, 90*k);
+      }
+    }
+    const pontos = f => f.geometry.coordinates[0].map(([lng,lat]) => toXY({lng,lat}));
+    if (cegos) cegos.geo.features.forEach(f => forma(pontos(f), "#dc262652"));
+    for (const [nome,cor] of [["ext","#f871713d"],["b2","#f59e0b80"],["b1","#fcd34d47"]]) {
+      cones[nome].features.forEach(f => forma(pontos(f), cor));
+    }
+    cones.cont.features.forEach(f => forma(pontos(f), null, f.properties.sel ? "#60a5fa" : "#ef4444", f.properties.sel ? 2.5 : 1));
+    for (const c of cameras) {
+      const m = marcadores[c.id].el;
+      m.style.left = (x+c.x*k)+"px";
+      m.style.top = (y-c.y*k)+"px";
+    }
+  }
+
+  function iniciarMapa() {
+    try {
+      mapa = new maplibregl.Map({
+        container: "mapa", style: estilo(), center: toLL([165, 115]), zoom: 17,
+        attributionControl: false, maxPitch: 70,
+        maxBounds: [toLL([-500, -450]), toLL([850, 700])],
+      });
+    } catch (error) {
+      if (!/webgl/i.test(error.message) && window.maplibregl) throw error;
+      return iniciarPlano();
+    }
     mapa.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
     mapa.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
     mapa.on("load", () => {
@@ -262,16 +348,19 @@
     });
     mapa.on("click", (e) => {
       if (!movendo) return;
-      const c = cam(selecionada);
-      const [x, y] = toXY(e.lngLat);
-      const antes = c.x.toFixed(1) + ", " + c.y.toFixed(1);
-      c.x = Math.round(x * 10) / 10; c.y = Math.round(y * 10) / 10;
-      registrar(c, "Posição (m)", antes, c.x.toFixed(1) + ", " + c.y.toFixed(1));
-      marcadores[c.id].mk.setLngLat(toLL([c.x, c.y]));
-      pararMover();
-      toast("Câmera movida. O cone foi recalculado com os prédios ao redor.");
-      atualizar();
+      moverPara(...toXY(e.lngLat));
     });
+  }
+
+  function moverPara(x, y) {
+    const c = cam(selecionada);
+    const antes = c.x.toFixed(1) + ", " + c.y.toFixed(1);
+    c.x = Math.round(x * 10) / 10; c.y = Math.round(y * 10) / 10;
+    registrar(c, "Posição (m)", antes, c.x.toFixed(1) + ", " + c.y.toFixed(1));
+    if (mapa) marcadores[c.id].mk.setLngLat(toLL([c.x, c.y]));
+    pararMover();
+    toast("Câmera movida. O cone foi recalculado com os prédios ao redor.");
+    atualizar();
   }
 
   function criarMarcador(c) {
@@ -282,7 +371,10 @@
 
     el.addEventListener("click", (e) => { e.stopPropagation(); if (!movendo) selecionar(c.id); });
     el.addEventListener("keydown", (e) => { if (e.key === "Enter") selecionar(c.id); });
-    marcadores[c.id] = { el, mk: new maplibregl.Marker({ element: el, anchor: "top", offset: [0, -15] }).setLngLat(toLL([c.x, c.y])).addTo(mapa) };
+    if (plano) {
+      $("mapa").append(el);
+      marcadores[c.id] = { el };
+    } else marcadores[c.id] = { el, mk: new maplibregl.Marker({ element: el, anchor: "top", offset: [0, -15] }).setLngLat(toLL([c.x, c.y])).addTo(mapa) };
     el.tabIndex = 0;
     el.setAttribute("role", "button");
     el.setAttribute("aria-label", "Câmera " + c.id + ", " + c.nome);
@@ -290,7 +382,7 @@
 
   /* ---------- Atualização ---------- */
   function atualizar() {
-    if (!mapa || !mapa.getSource("ext")) return;
+    if (!plano && (!mapa || !mapa.getSource("ext") || !marcadores[cameras[0].id])) return;
     const vis = new Set(visiveis().map((c) => c.id));
     cameras.forEach((c) => {
       const m = marcadores[c.id];
@@ -300,10 +392,13 @@
       m.el.classList.toggle("cam-mover", movendo && c.id === selecionada);
     });
     const g = geoCones();
-    ["ext", "b2", "b1", "cont"].forEach((k) => mapa.getSource(k).setData(g[k]));
     const cegosOn = $("c-cegos").checked;
     const r = cegosOn ? geoCegos() : null;
-    mapa.getSource("cegos").setData(r ? r.geo : fc([]));
+    if (plano) desenharPlano(g, r);
+    else {
+      ["ext", "b2", "b1", "cont"].forEach((k) => mapa.getSource(k).setData(g[k]));
+      mapa.getSource("cegos").setData(r ? r.geo : fc([]));
+    }
     $("cobertura").hidden = !cegosOn;
     if (r) $("cobertura").innerHTML = "<b>" + r.pct + "% do campus coberto</b>Conta só as " + r.n + " câmeras operacionais e as paredes dos prédios. Em vermelho, o que nenhuma delas enxerga.";
     $("txt-cones").textContent = $("c-cones").checked ? "Ocultar cones" : "Mostrar cones";
@@ -320,6 +415,7 @@
     $("painel").hidden = false;
     $("app").classList.add("com-painel");
     preencherPainel(c);
+    if (plano) return atualizar();
     const p = mapa.project(toLL([c.x, c.y]));
     if (p.x > mapa.getCanvas().clientWidth - 440 || p.x < 40 || p.y < 120 || p.y > mapa.getCanvas().clientHeight - 60) {
       mapa.easeTo({ center: toLL([c.x, c.y]), padding: { right: window.innerWidth > 760 ? 400 : 0, bottom: window.innerWidth > 760 ? 0 : window.innerHeight * 0.58 }, duration: 500 });
@@ -407,8 +503,8 @@
     if (!v || v === c.nome) return;
     registrar(c, "Nome", c.nome, v); c.nome = v; $("renomear").hidden = true; preencherPainel(c);
   });
-  function pararMover() { movendo = false; $("aviso-mover").hidden = true; mapa.getCanvas().style.cursor = ""; atualizar(); }
-  $("btn-mover").addEventListener("click", () => { movendo = true; $("aviso-mover").hidden = false; mapa.getCanvas().style.cursor = "crosshair"; atualizar(); });
+  function pararMover() { movendo = false; $("aviso-mover").hidden = true; (plano ? plano.el : mapa.getCanvas()).style.cursor = ""; atualizar(); }
+  $("btn-mover").addEventListener("click", () => { movendo = true; $("aviso-mover").hidden = false; (plano ? plano.el : mapa.getCanvas()).style.cursor = "crosshair"; atualizar(); });
   $("cancelar-mover").addEventListener("click", pararMover);
   $("e-foto").addEventListener("change", (e) => {
     const f = e.target.files[0]; if (!f) return;
@@ -485,6 +581,10 @@
   $("btn-enquadrar").addEventListener("click", () => {
     const vs = visiveis(); if (!vs.length) return;
     const xs = vs.map((c) => c.x), ys = vs.map((c) => c.y);
+    if (plano) {
+      plano.limites = [Math.min(...xs)-30, Math.min(...ys)-30, Math.max(...xs)+30, Math.max(...ys)+30];
+      return atualizar();
+    }
     mapa.fitBounds([toLL([Math.min(...xs) - 30, Math.min(...ys) - 30]), toLL([Math.max(...xs) + 30, Math.max(...ys) + 30])],
       { padding: { top: 120, bottom: 60, left: 40, right: selecionada && window.innerWidth > 760 ? 440 : 40 }, pitch: tresD ? 55 : 0, bearing: tresD ? -18 : 0, duration: 700 });
   });
@@ -531,7 +631,7 @@
     $("usuario").textContent = "demo " + PERFIS[perfil].nome;
     $("btn-auditoria").hidden = !PERFIS[perfil].auditoria;
     $("btn-3d").classList.toggle("ativo", tresD);
-    if (!mapa) iniciarMapa(); else { mapa.resize(); atualizar(); }
+    if (plano) atualizar(); else if (!mapa) iniciarMapa(); else { mapa.resize(); atualizar(); }
   });
   $("btn-sair").addEventListener("click", () => {
     selecionada = null; $("painel").hidden = true; $("app").classList.remove("com-painel");

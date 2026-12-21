@@ -120,9 +120,28 @@ async function smoke(browser, artifacts, width, height) {
     ]);
     demo.on('pageerror',error=>errors.push(error.message));
     await demo.waitForURL(demoUrl);
-    await demo.locator('#login-form .entrar').click({timeout:10000});
-    await demo.locator('body[data-pronto="1"]').waitFor({timeout:20000});
-    assert.equal(await demo.locator('#mapa .cam').count(),9);
+    async function checkMap(selector){
+      await demo.locator('#login-form .entrar').click({timeout:10000});
+      await demo.locator('body[data-pronto="1"]').waitFor({timeout:20000});
+      assert.equal(await demo.locator(selector+' .cam').count(),9);
+      await demo.locator('#busca').fill('CAM-DEMO-01');
+      await demo.locator('#busca').press('Enter');
+      assert.equal(await demo.locator('#p-titulo').innerText(),'CAM-DEMO-01');
+      await demo.locator('#fechar-painel').click();
+    }
+    await checkMap('#mapa.maplibregl-map');
+    // Reproduce a browser without WebGL, preserving the normal 2D canvas.
+    await demo.addInitScript(()=>{
+      const original=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(type,...args){
+        return type.includes('webgl')?null:original.call(this,type,...args);
+      };
+    });
+    await demo.reload();
+    await checkMap('#mapa.plano');
+    await demo.locator('#btn-controles').click();
+    await demo.locator('#c-cegos').check();
+    assert.match(await demo.locator('#cobertura').innerText(),/% do campus coberto/);
     await demo.close();
     await visit('/bastidores.html');
     assert.equal(await page.locator('figure.photo').count(),10);
