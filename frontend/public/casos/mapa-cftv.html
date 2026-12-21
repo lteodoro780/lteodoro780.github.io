@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0d14">
-  <meta name="description" content="Estudo de caso do Mapa CFTV: mapa offline de câmeras com Django e MapLibre, cones de cobertura, vídeo ao vivo autenticado e demonstração com dados fictícios.">
+  <meta name="description" content="Estudo de caso do Mapa CFTV: mapa offline de câmeras com Django e MapLibre, cones de cobertura, vídeo ao vivo autenticado e capturas com dados fictícios.">
   <title>Mapa CFTV | Estudo de caso · L0·NOC</title>
   <meta property="og:title" content="Mapa CFTV | Estudo de caso">
-  <meta property="og:description" content="Câmeras de segurança num mapa offline: arquitetura, decisões, segurança e limites, com capturas da demonstração fictícia.">
+  <meta property="og:description" content="Câmeras de segurança num mapa offline: arquitetura, decisões, segurança e limites, com capturas de tela com dados fictícios.">
   <meta property="og:type" content="article">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,13 +55,12 @@
           <div class="eyebrow">PROJETO 05 / CFTV + DESENVOLVIMENTO WEB</div>
           <h1>Mapa<br>CFTV<span style="color:var(--green)">.</span></h1>
           <p class="lead">Aplicação web offline para cadastrar, visualizar e analisar câmeras de segurança sobre um mapa: posição, direção, campo de visão, cobertura, pontos cegos, status, manutenção e vídeo ao vivo no navegador.</p>
-          <p class="caption">Criado para uso numa rede interna, onde funcionou até ser descontinuado. Hoje segue como projeto pessoal, numa versão de demonstração com mapa, câmeras, usuários e vídeo 100% fictícios. Não há nome de organização, endereço IP, coordenada nem imagem real.</p>
+          <p class="caption">O sistema funcionou em uma rede interna até ser descontinuado. Hoje mantenho o projeto de forma independente. As capturas usam dados fictícios para preservar a privacidade dos usuários e da rede.</p>
           <div class="actions">
-            <a class="button primary" href="../demos/mapa-cftv/index.html">ABRIR DEMO NO NAVEGADOR ↗</a>
-            <a class="button" href="#evidencias">VER CAPTURAS ↓</a>
+            <a class="button primary" href="#evidencias">VER CAPTURAS ↓</a>
           </div>
         </div>
-        <figure class="hero-art"><img src="../img/cftv/mapa-escuro.webp" alt="Demonstração do Mapa CFTV em tema escuro: oito câmeras fictícias com cones de cobertura sobre o mapa"></figure>
+        <figure class="hero-art"><img src="../img/cftv/mapa-escuro.webp" alt="Mapa CFTV em tema escuro: oito câmeras fictícias com cones de cobertura sobre o mapa"></figure>
       </div>
     </div>
     <div class="metrics" aria-label="Dados do projeto">
@@ -142,9 +141,9 @@ SERVIÇOS SYSTEMD · BACKUP DIÁRIO POR TIMER</div>
     </section>
     <section id="evidencias" aria-labelledby="evidencias-titulo">
       <div class="overline">06 / EVIDÊNCIAS</div>
-      <h2 id="evidencias-titulo">Capturas da demonstração</h2>
-      <p><strong>Teste você mesmo:</strong> a <a href="../demos/mapa-cftv/index.html" style="color:var(--green)">demo para navegador</a> recria a interface com 9 câmeras fictícias num campus inventado: modo 3D, cones com área útil e área externa que param nas paredes dos prédios (inclusive câmeras internas), pontos cegos recalculados ao vivo, painel com vídeo sintético, modos de visualização e edição, perfis de acesso e auditoria. Ela roda inteira no seu navegador; o sistema original usa Django, mapa offline em PMTiles e vídeo pelo go2rtc.</p>
-      <p>A demonstração é gerada a partir do sistema por um script de sanitização: cópia limpa, varredura automática de IPs, coordenadas, termos sensíveis e segredos, e troca de tudo por dados fictícios. O mapa usa uma área urbana qualquer, sem relação com o local real; os IPs são da faixa reservada para documentação.</p>
+      <h2 id="evidencias-titulo">Capturas da interface</h2>
+      <p>O mapa mostra a direção e o alcance de cada câmera. O painel lateral reúne o vídeo, o estado do equipamento e os dados de manutenção.</p>
+      <p>Para publicar as capturas, usei uma cópia do sistema com dados fictícios e vídeo sintético. Um script verifica endereços de rede, coordenadas e informações sensíveis. O mapa mostra uma região sem relação com o local original.</p>
       <figure class="shot"><img src="../img/cftv/mapa-claro.webp" loading="lazy" alt="Mapa em tema claro com oito câmeras fictícias, cones de cobertura e cores de status"><figcaption>Câmeras fictícias com cones de cobertura; a cor do ícone indica o status operacional.</figcaption></figure>
       <figure class="shot"><img src="../img/cftv/painel-video-ao-vivo.webp" loading="lazy" alt="Painel lateral de uma câmera fictícia com vídeo sintético ao vivo, dados de direção, campo de visão e alcance, status e manutenção"><figcaption>Painel da câmera com vídeo ao vivo sintético, dados de cobertura, status, qualidade do cadastro e manutenção.</figcaption></figure>
       <div class="two">
@@ -158,16 +157,16 @@ SERVIÇOS SYSTEMD · BACKUP DIÁRIO POR TIMER</div>
       <div class="warning">
         <p><strong>Riscos aceitos na versão que rodou na rede interna:</strong> sem HTTPS, por ser uso restrito à rede interna, com bloqueio de login e auditoria como mitigação; servidor de desenvolvimento do Django; backup no mesmo disco.</p>
         <p><strong>O que os testes não cobrem:</strong> vídeo real, geometria dos cones e o JavaScript do mapa.</p>
-        <p style="margin-bottom:0"><strong>Próximos passos, agora como projeto pessoal:</strong> modo produção (gunicorn e nginx) com HTTPS, cadastro de câmeras feito no próprio mapa e publicação do código da demonstração. Não apresento ganhos de tempo ou de escala sem números verificados.</p>
+        <p style="margin-bottom:0"><strong>Próximos passos, agora como projeto pessoal:</strong> modo produção (gunicorn e nginx) com HTTPS, cadastro de câmeras feito no próprio mapa e publicação do código da versão pública. Não apresento ganhos de tempo ou de escala sem números verificados.</p>
       </div>
     </section>
     <section aria-labelledby="conclusao">
       <div class="overline">08 / CONCLUSÃO</div>
       <h2 id="conclusao">O que o projeto demonstra</h2>
       <p>O Mapa CFTV junta infraestrutura e desenvolvimento: vídeo de câmeras IP, serviços Linux, mapas offline, controle de acesso e auditoria, entregues em pacotes reversíveis enquanto o sistema estava em uso. E mostra como publicar um trabalho feito sobre dados sensíveis sem expor nenhum deles.</p>
-      <div class="actions"><a class="button primary" href="../demos/mapa-cftv/index.html">ABRIR DEMO ↗</a><a class="button" href="../projetos.html">VER OUTROS PROJETOS →</a><a class="button" href="../index.html">RETORNAR AO L0·NOC ↗</a></div>
+      <div class="actions"><a class="button primary" href="../projetos.html">VER OUTROS PROJETOS →</a><a class="button" href="../index.html">RETORNAR AO L0·NOC ↗</a></div>
     </section>
   </main>
-  <footer class="footer"><div class="wrap">L0·NOC · Portfólio profissional · Capturas de uma demonstração com dados fictícios. Mapa base © colaboradores do OpenStreetMap (ODbL).</div></footer>
+  <footer class="footer"><div class="wrap">L0·NOC · Portfólio profissional · Capturas com dados fictícios. Mapa base © colaboradores do OpenStreetMap (ODbL).</div></footer>
 </body>
 </html>

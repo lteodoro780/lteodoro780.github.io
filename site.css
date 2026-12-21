@@ -133,7 +133,7 @@ dialog.large{height:92dvh;max-height:92dvh;width:95vw}
 h3{font:700 1.25rem/1.25 var(--space);letter-spacing:-.025em}
 #content p,#resume p,li{line-height:1.65;color:#afc2cf}
 #content h2+p{margin-top:-10px}
-.row,.tags,.contactlinks,#examples,.simTitle,.contact{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row,.tags,.contactlinks,#examples,.contact{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .cards,.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .card{padding:21px 17px;justify-content:start;align-items:flex-start;gap:16px;text-align:left;border-radius:10px;border:1px solid #243b49;background:#0d1c27}
 .card:hover{border-color:#3abab1;background:#0f2a30}
@@ -182,10 +182,6 @@ details p,li+li{margin-top:8px}
 #cmd{flex:1;width:80px;outline:none;border:0;background:none;color:white;caret-color:var(--green)}
 #examples{gap:7px}
 #examples button:hover{background:#174754}
-.simTitle{justify-content:space-between}
-#sim{width:100%;max-width:850px;align-self:center;display:block;border:1px solid var(--border);border-radius:10px}
-#readout{font-size:.97rem;color:#bfd4dc;line-height:1.6}
-#options .btn{min-height:42px;padding:0 15px}
 .btn:disabled{opacity:.6;cursor:wait}
 @media(max-width:720px){
  .cards,.skills,.metrics{grid-template-columns:1fr}.summary{flex-wrap:wrap}.summary img{width:94px;height:115px}
@@ -193,7 +189,7 @@ details p,li+li{margin-top:8px}
  #winBar{padding:0 10px 0 16px;height:52px}#winTitle{gap:8px;font-size:.81rem}#winTools{gap:2px}#winTools button{width:28px}
  #content{padding:19px;gap:17px}.card{padding:15px}.cards{gap:10px}.contact{flex-wrap:nowrap;gap:13px}.contactlinks a{font-size:.86rem}
  #content .contact h2{font-size:1.36rem}.contact img{width:71px;height:89px}.summary .row{gap:8px}.end a{font-size:.87rem}
- #resume{padding-block:32px}#sim{width:calc(100% + 22px)}.row{gap:8px}#shell{font-size:.9rem}
+ #resume{padding-block:32px}.row{gap:8px}#shell{font-size:.9rem}
 }
 
 .cards .card:only-child{grid-column:1/-1}
