@@ -61,12 +61,12 @@ const SERVICES = [
     "id": "04",
     "name": "SENTINELA",
     "cover": "./img/sentinela.webp",
-    "status": "degraded",
-    "desc": "Assistente de IA local para apoio ao suporte e à documentação técnica. Utiliza Docker, Ollama, Open WebUI e consulta dados de monitoramento pelo Zabbix.",
+    "status": "operational",
+    "desc": "IA local para infraestrutura: Open WebUI e Ollama com ferramentas para Zabbix, GLPI e diagnóstico de rede, com confirmação humana para ações de escrita e auditoria.",
     "stack": [
-      "Docker",
       "Ollama",
-      "Zabbix API"
+      "Zabbix API",
+      "GLPI API"
     ],
     "sla": null,
     "repo": "https://github.com/lteodoro780/SENTINELA-AI",

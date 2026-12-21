@@ -148,7 +148,7 @@
   ['Sala Vanguardeira','Sala Vanguardeira','Mais de 60 TV Boxes reaproveitadas','Participei da transformação de TV Boxes em estações Linux para um laboratório de ensino. Preparei os dispositivos, configurei a rede e testei a conectividade.','project2'],
   ['Sistema de Selos','Sistema de Selos','Controle de acesso veicular','Desenvolvi um sistema em Django para consultar selos por QR Code, acompanhar ocorrências e revisar leituras de placas.','project1'],
   ['Mapa CFTV','Mapa CFTV','Cobertura e pontos cegos','Criei um mapa offline para identificar pontos cegos na cobertura das câmeras. O sistema também registra quem acessa as imagens.','project4'],
-  ['Sentinela','Sentinela','IA local para suporte técnico','Montei um ambiente com Docker, Ollama e Open WebUI. Em laboratório, testei consultas à API do Zabbix para apoiar o diagnóstico de incidentes.','project3'],
+  ['Sentinela','Sentinela','IA local ligada ao Zabbix e ao GLPI','Reescrevi do zero: Open WebUI e Ollama com um servidor de ferramentas que consulta o Zabbix, o GLPI e testa a rede, com confirmação humana para qualquer alteração e 34 testes automatizados.','project3'],
   ['Lamina Rubra','Lamina Rubra','Desenvolvimento em Kotlin e libGDX','Fora da infraestrutura, desenvolvi um motor para executar um jogo J2ME no Windows, Linux e Android com os arquivos originais do jogador.','project5'],
   ['Contato','Vamos conversar?','Infraestrutura, redes e automação','Estou em Três Corações, Minas Gerais. Entre em contato para conversar sobre os projetos ou oportunidades em TI.','contact','Contato']
  ]
