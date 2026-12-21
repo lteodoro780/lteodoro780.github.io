@@ -100,7 +100,7 @@ const fs = require('node:fs');
         assert.ok(overflow<3,`Home com overflow horizontal: ${overflow}px`);
         await page.locator('nav.recruiter-links a[href$="projetos.html"]').click();
         await page.waitForURL('**/projetos.html');
-        assert.equal(await page.locator('article.project').count(),4);
+        assert.equal(await page.locator('article.project').count(),5);
         for(const img of await page.locator('article.project img').all()){
           await img.scrollIntoViewIfNeeded();
           await img.evaluate(el=>el.decode());
@@ -137,8 +137,8 @@ const fs = require('node:fs');
         await page.locator('[data-testid="desktop-icon-tecnicos"]').click();
         const technical = page.locator('[data-testid="app-projetos-tecnicos"]');
         await technical.waitFor({timeout:10000});
-        assert.equal(await technical.locator('[data-testid^="technical-project-"]:not([data-testid="technical-project-grid"])').count(),3);
-        for(const id of ['hermes','tluizlabs','infra-labs']) {
+        assert.equal(await technical.locator('[data-testid^="technical-project-"]:not([data-testid="technical-project-grid"])').count(),4);
+        for(const id of ['hermes','tluizlabs','infra-labs','lamina-rubra']) {
           const repoLink = technical.locator(`[data-testid="technical-repository-${id}"]`);
           assert.equal(await repoLink.count(),1);
           assert.ok((await repoLink.getAttribute('href')).startsWith('https://github.com/lteodoro780/'));
@@ -151,7 +151,7 @@ const fs = require('node:fs');
         assert.equal(await technical.locator('article[data-testid^="technical-project-"]').count(),1);
         assert.equal(await technical.locator('[data-testid="technical-project-hermes"]').count(),1);
         await technical.locator('[data-testid="technical-filter-todos"]').click();
-        assert.equal(await technical.locator('article[data-testid^="technical-project-"]').count(),3);
+        assert.equal(await technical.locator('article[data-testid^="technical-project-"]').count(),4);
         await page.screenshot({path:`artifacts/tecnicos-${label}.png`});
         await page.goto(base+'/curriculo.html');
         assert.ok(await page.locator('button[onclick="window.print()"]') .isVisible());
