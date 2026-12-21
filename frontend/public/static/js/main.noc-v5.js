@@ -51,7 +51,7 @@ function selected(id){
  })
 }
 const publicUrl=new URL('./',document.baseURI).href
-const titles=['Migração Kubuntu','Sistema de Selos','Sala Vanguardeira','Sentinela','Mapa CFTV','Lâmina Rubra']
+const titles=['Migração Kubuntu','Sistema de Selos','Sala Vanguardeira','Sentinela','Mapa CFTV','Lamina Rubra']
 const keys=['kubuntu','selos','vanguardeira','sentinela','cftv','lamina']
 const signs=['network','scan','chip','audio','camera','game']
 const summaries=['300+ estações integradas ao Active Directory','Gestão de veículos, QR Code e ocorrências','60+ TV Boxes reaproveitadas com Linux ARM','IA local aplicada ao suporte técnico','Cobertura de câmeras e auditoria de acessos','Motor em Kotlin e libGDX para um jogo J2ME']

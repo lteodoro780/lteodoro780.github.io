@@ -26,6 +26,7 @@ header .wrap,footer .wrap{justify-content:space-between;height:100%}
 .brand{font:700 1.52rem var(--space);gap:0;letter-spacing:-.05em}
 .brand img{width:36px;margin-right:12px}
 .brand span{color:var(--green);margin:0 .06em}
+.brand .zero{font:400 1em DM,ui-monospace,monospace;letter-spacing:0;margin-left:.02em}
 nav{gap:clamp(28px,3vw,54px);height:100%;margin-left:6vw}
 nav button{height:100%;color:#a8b6c3;font-size:.94rem;position:relative}
 nav .current{color:var(--green)}

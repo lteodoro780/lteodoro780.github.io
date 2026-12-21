@@ -47,7 +47,7 @@ async function smoke(browser, artifacts, width, height) {
     await click('#nextSlide');
     await click('#playTour');
     assert.equal(await page.locator('#playTour').getAttribute('aria-label'),'Continuar apresentação');
-    for (const [i,name] of ['Kubuntu','Vanguardeira','Selos','CFTV','Sentinela','Lâmina'].entries()){
+    for (const [i,name] of ['Kubuntu','Vanguardeira','Selos','CFTV','Sentinela','Lamina'].entries()){
       await click('#nextSlide');
       assert.ok((await page.locator('#photoName').innerText()).includes(name));
       await page.locator('#shot').evaluate(img=>img.decode());
@@ -57,7 +57,7 @@ async function smoke(browser, artifacts, width, height) {
     assert.equal(await page.locator('#playTour').getAttribute('aria-label'),'Continuar apresentação');
     await click('#playTour');
     await click('#openPhoto');
-    assert.match(await page.locator('dialog h2').innerText(),/Lâmina Rubra/);
+    assert.match(await page.locator('dialog h2').innerText(),/Lamina Rubra/);
     await page.keyboard.press('Escape');
     await click('#hidePhoto');
     assert.equal(await page.locator('#playTour').getAttribute('aria-label'),'Pausar apresentação');

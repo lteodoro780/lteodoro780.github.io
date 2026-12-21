@@ -8,7 +8,7 @@ const read = name => fs.readFileSync(path.join(root,name),'utf8');
 const {entrypoints} = JSON.parse(read('asset-manifest.json'));
 const expected = ['index.html','projetos.html','bastidores.html','curriculo.html','favicon.svg',
   ...['index.html','app.js','data.js','style.css','vendor/maplibre-gl.js','vendor/maplibre-gl.css'].map(file=>'demos/mapa-cftv/'+file),
-  'img/network.webp','img/lamina-rubra.webp','img/cftv/mapa-escuro.webp',
+  'img/network.webp','img/lamina-rubra.webp','img/cftv/mapa-escuro.webp','img/cftv/capa.webp',
   'img/kubuntu.webp','img/selos.webp','img/vanguardeira.webp','img/sentinela.webp','img/luis-florencio.webp',
   ...['migracao-kubuntu','sistema-de-selos','sala-vanguardeira','sentinela-ai','mapa-cftv'].map(id=>'casos/'+id+'.html'),
   ...['lab-debian','lab-implantado','lote-b13','placa-arm','hardware-aberto','componentes-arm','tvbox-preparacao','desktop-linux','scripts-tvbox','ffmpeg-stream'].map(id=>'img/registro/'+id+'.webp'),
