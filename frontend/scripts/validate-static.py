@@ -7,7 +7,7 @@ from urllib.parse import urlsplit, unquote
 from pathlib import PurePosixPath
 
 PUB = Path(__file__).resolve().parent.parent / "public"
-PAGES = [PUB / "projetos.html", PUB / "bastidores.html", PUB / "curriculo.html", *sorted((PUB / "casos").glob("*.html"))]
+PAGES = [PUB / "index.html", PUB / "projetos.html", PUB / "bastidores.html", PUB / "curriculo.html", *sorted((PUB / "casos").glob("*.html"))]
 
 class Assets(HTMLParser):
     def __init__(self):
