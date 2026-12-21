@@ -149,7 +149,7 @@
   ['Sistema de Selos','Sistema de Selos','Controle de acesso veicular','Desenvolvi um sistema em Django para consultar selos por QR Code, acompanhar ocorrências e revisar leituras de placas.','project1'],
   ['Mapa CFTV','Mapa CFTV','Cobertura e pontos cegos','Criei um mapa offline para identificar pontos cegos na cobertura das câmeras. O sistema também registra quem acessa as imagens.','project4'],
   ['Sentinela','Sentinela','IA local para suporte técnico','Montei um ambiente com Docker, Ollama e Open WebUI. Em laboratório, testei consultas à API do Zabbix para apoiar o diagnóstico de incidentes.','project3'],
-  ['Lâmina Rubra','Lâmina Rubra','Desenvolvimento em Kotlin e libGDX','Fora da infraestrutura, desenvolvi um motor para executar um jogo J2ME no Windows, Linux e Android com os arquivos originais do jogador.','project5'],
+  ['Lamina Rubra','Lamina Rubra','Desenvolvimento em Kotlin e libGDX','Fora da infraestrutura, desenvolvi um motor para executar um jogo J2ME no Windows, Linux e Android com os arquivos originais do jogador.','project5'],
   ['Contato','Vamos conversar?','Infraestrutura, redes e automação','Estou em Três Corações, Minas Gerais. Entre em contato para conversar sobre os projetos ou oportunidades em TI.','contact','Contato']
  ]
  const routeFocus=[-1,0,1,2,4,6,7,3,-1],directions=[-35,-40,-54,-51,-23,-20,-18,-50,-35]
@@ -165,7 +165,7 @@
   [SERVICES[1].cover,'Ilustração do sistema de gestão de selos veiculares',titles[1],'scan'],
   [SERVICES[4].cover,'Mapa de cobertura das câmeras com dados fictícios',titles[4],'camera'],
   [SERVICES[3].cover,'Ilustração do assistente de IA local',titles[3],'audio'],
-  [SERVICES[5].cover,'Captura do projeto Lâmina Rubra',titles[5],'game'],
+  [SERVICES[5].cover,'Captura do projeto Lamina Rubra',titles[5],'game'],
   ['img/luis-florencio.webp','Retrato de Luis O. Florencio','Luis O. Florencio','person']
  ]
  for(let n=1;n<8;n++){

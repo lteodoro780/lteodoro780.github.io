@@ -75,7 +75,7 @@ const SERVICES = [
   {
     "id": "05",
     "name": "MAPA CFTV",
-    "cover": "./img/cftv/mapa-escuro.webp",
+    "cover": "./img/cftv/capa.webp",
     "status": "operational",
     "desc": "Mapa offline de câmeras de segurança em Django e MapLibre: cones de cobertura, pontos cegos, vídeo ao vivo autenticado, perfis de acesso e auditoria. As capturas usam dados fictícios.",
     "stack": [
@@ -163,7 +163,7 @@ const INCIDENTS = [
     "ts": "2025",
     "type": "MIGRAÇÃO",
     "company": "SALA VANGUARDEIRA",
-    "role": "Reaproveitamento de hardware · Linux ARM",
+    "role": "Projeto na ESA · Reaproveitamento de hardware · Linux ARM",
     "summary": "Participação na conversão de mais de 60 TV Boxes ARM em estações Linux/Armbian para ambiente educacional.",
     "details": [
       "Preparação de dispositivos, implantação Linux, ajustes de rede e testes.",
