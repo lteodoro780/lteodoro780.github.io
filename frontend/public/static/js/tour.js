@@ -217,8 +217,9 @@
   steps.append(button);return button
  })
  function updatePlayer(){
-  play.innerHTML=icon(playing?'pause':'play')+(playing?'Pausar':elapsed?'Continuar':step===stages.length-1?'Recomeçar':'Apresentação')
-  play.setAttribute('aria-label',playing?'Pausar apresentação':elapsed?'Continuar apresentação':step===stages.length-1?'Recomeçar apresentação':'Iniciar apresentação')
+  const resume=elapsed>0||(step>0&&step<stages.length-1)
+  play.innerHTML=icon(playing?'pause':'play')+(playing?'Pausar':resume?'Continuar':step===stages.length-1?'Recomeçar':'Apresentação')
+  play.setAttribute('aria-label',playing?'Pausar apresentação':resume?'Continuar apresentação':step===stages.length-1?'Recomeçar apresentação':'Iniciar apresentação')
   steps.style.setProperty('--elapsed',playing||elapsed?elapsed/duration:1)
  }
  function show(index,automatic=false){
@@ -283,7 +284,6 @@
  $('immersive').addEventListener('click',layout)
  document.addEventListener('click',e=>{
   if(e.target.closest('[data-go="home"]'))layout()
-
  })
  document.addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||$('home').hidden||$('tour').hidden||win.open)return
