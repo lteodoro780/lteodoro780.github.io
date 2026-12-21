@@ -1,54 +1,46 @@
 // Dados 100% fictícios. Coordenadas em metros a partir de uma origem
-// inventada; o app converte para longitude/latitude perto de 0,0.
-// IPs da faixa 192.0.2.0/24 (reservada para documentação).
+// inventada (o app converte para longitude/latitude perto de 0,0).
+// IPs da faixa 192.0.2.0/24, reservada para documentação.
 
 window.DEMO_DATA = {
   origin: { lon: 0.0, lat: 0.0 },
-  escala: 0.5,
 
-  // Área que deveria ser vigiada (usada na análise de pontos cegos)
-  areaInteresse: [[-40, -30], [660, -30], [660, 430], [-40, 430]],
+  // Limite do campus fictício (área analisada nos pontos cegos)
+  campus: [[0, 0], [330, 0], [330, 230], [0, 230]],
 
+  // Prédios do campus: altura em metros (usada no modo 3D)
   predios: [
-    { nome: "Bloco Administrativo", pts: [[40, 250], [210, 250], [210, 360], [40, 360]] },
-    { nome: "Bloco Operacional", pts: [[400, 260], [590, 260], [590, 370], [400, 370]] },
-    { nome: "Almoxarifado", pts: [[430, 40], [570, 40], [570, 130], [430, 130]] },
-    { nome: "Portaria", pts: [[40, 20], [95, 20], [95, 60], [40, 60]] },
-    { nome: "Refeitório", pts: [[250, 300], [340, 300], [340, 370], [250, 370]] },
+    { nome: "Bloco Administrativo", altura: 9, pts: [[20, 125], [105, 125], [105, 180], [20, 180]] },
+    { nome: "Refeitório", altura: 5, pts: [[125, 150], [172, 150], [172, 188], [125, 188]] },
+    { nome: "Bloco Operacional", altura: 11, pts: [[200, 130], [295, 130], [295, 188], [200, 188]] },
+    { nome: "Almoxarifado", altura: 7, pts: [[215, 18], [287, 18], [287, 64], [215, 64]] },
+    { nome: "Portaria", altura: 4, pts: [[18, 8], [46, 8], [46, 28], [18, 28]] },
   ],
 
   vias: [
-    [[-80, 180], [700, 180]],
-    [[300, -60], [300, 180]],
-    [[300, 180], [300, 260]],
-    [[120, 180], [120, 250]],
-    [[500, 130], [500, 180]],
-    [[500, 180], [500, 260]],
+    { largura: 9, pts: [[-10, 92], [340, 92]] },
+    { largura: 7, pts: [[152, -10], [152, 92]] },
+    { largura: 6, pts: [[60, 92], [60, 125]] },
+    { largura: 6, pts: [[250, 64], [250, 92]] },
   ],
-
-  estacionamentos: [
-    { pts: [[130, 20], [270, 20], [270, 130], [130, 130]] },
-  ],
-
+  estacionamentos: [[[62, 8], [138, 8], [138, 66], [62, 66]]],
   verdes: [
-    { pts: [[330, 20], [410, 20], [410, 140], [330, 140]] },
-    { pts: [[220, 210], [380, 210], [380, 250], [220, 250]] },
+    [[165, 8], [205, 8], [205, 72], [165, 72]],
+    [[110, 100], [190, 100], [190, 140], [110, 140]],
   ],
+  agua: [[[300, 98], [318, 102], [322, 120], [310, 128], [298, 116]]],
 
-  agua: [
-    { pts: [[600, 190], [650, 200], [660, 240], [630, 255], [598, 230]] },
-  ],
-
-  muro: [[-40, -30], [660, -30], [660, 430], [-40, 430], [-40, -30]],
+  setores: ["Acesso", "Estacionamento", "Administrativo", "Vias internas", "Operacional", "Perímetro"],
 
   cameras: [
-    { id: "CAM-DEMO-01", nome: "Portão principal", setor: "Acesso", modelo: "Bullet 4 MP", x: 70, y: 70, direcao: 20, fov: 80, alcance: 60, status: "operacional", ip: "192.0.2.11", nvr: "NVR-DEMO-01", canal: "01", manutencao: "2027-02-10", observacao: "Cobre a entrada de veículos e pedestres." },
-    { id: "CAM-DEMO-02", nome: "Estacionamento", setor: "Externo", modelo: "Bullet 4 MP", x: 140, y: 140, direcao: 115, fov: 95, alcance: 75, status: "operacional", ip: "192.0.2.12", nvr: "NVR-DEMO-01", canal: "02", manutencao: "2027-03-05", observacao: "Vagas e circulação do estacionamento." },
-    { id: "CAM-DEMO-03", nome: "Fachada administrativa", setor: "Administrativo", modelo: "Dome 2 MP", x: 125, y: 240, direcao: 180, fov: 100, alcance: 45, status: "offline", ip: "192.0.2.13", nvr: "NVR-DEMO-01", canal: "03", manutencao: "", observacao: "Sem sinal desde a última vistoria (simulado)." },
-    { id: "CAM-DEMO-04", nome: "Via central oeste", setor: "Externo", modelo: "Speed Dome", x: 230, y: 185, direcao: 270, fov: 70, alcance: 95, status: "operacional", ip: "192.0.2.14", nvr: "NVR-DEMO-02", canal: "01", manutencao: "2027-01-20", observacao: "Acompanha a via principal no sentido oeste." },
-    { id: "CAM-DEMO-05", nome: "Almoxarifado", setor: "Operacional", modelo: "Bullet 4 MP", x: 425, y: 85, direcao: 270, fov: 75, alcance: 60, status: "manutencao", ip: "192.0.2.15", nvr: "NVR-DEMO-02", canal: "02", manutencao: "2026-12-28", observacao: "Lente com umidade; troca agendada (simulado)." },
-    { id: "CAM-DEMO-06", nome: "Pátio operacional", setor: "Operacional", modelo: "Bullet 4 MP", x: 500, y: 255, direcao: 190, fov: 90, alcance: 70, status: "operacional", ip: "192.0.2.16", nvr: "NVR-DEMO-02", canal: "03", manutencao: "2027-04-15", observacao: "Docas e acesso ao bloco operacional." },
-    { id: "CAM-DEMO-07", nome: "Lagoa / muro leste", setor: "Perímetro", modelo: "Bullet 8 MP", x: 640, y: 160, direcao: 325, fov: 60, alcance: 110, status: "operacional", ip: "192.0.2.17", nvr: "NVR-DEMO-02", canal: "04", manutencao: "2027-02-28", observacao: "Perímetro leste e lagoa." },
-    { id: "CAM-DEMO-08", nome: "Refeitório", setor: "Administrativo", modelo: "Dome 2 MP", x: 295, y: 295, direcao: 180, fov: 110, alcance: 40, status: "operacional", ip: "192.0.2.18", nvr: "NVR-DEMO-01", canal: "04", manutencao: "", observacao: "Entrada do refeitório. Sem data de manutenção cadastrada." },
+    { id: "CAM-DEMO-01", nome: "Portão principal", setor: "Acesso", modelo: "DS-2CDXXXX", x: 34, y: 40, direcao: 20, fov: 80, alcance: 45, util: 70, status: "operacional", ip: "192.0.2.10", recursos: ["Pessoas", "Veículos"], manutencao: "2027-02-10", interna: false },
+    { id: "CAM-DEMO-02", nome: "Estacionamento", setor: "Estacionamento", modelo: "DS-2CDXXXX", x: 100, y: 74, direcao: 180, fov: 100, alcance: 40, util: 70, status: "operacional", ip: "192.0.2.11", recursos: ["Pessoas"], manutencao: "2027-03-05", interna: false },
+    { id: "CAM-DEMO-03", nome: "Fachada administrativa", setor: "Administrativo", modelo: "DS-2CDXXXX", x: 62, y: 118, direcao: 160, fov: 100, alcance: 35, util: 70, status: "offline", ip: "192.0.2.12", recursos: ["Pessoas"], manutencao: "", interna: false },
+    { id: "CAM-DEMO-04", nome: "Via central", setor: "Vias internas", modelo: "DS-2DEXXXX", x: 152, y: 97, direcao: 265, fov: 70, alcance: 70, util: 60, status: "manutencao", ip: "192.0.2.13", recursos: ["Veículos"], manutencao: "2026-12-28", interna: false },
+    { id: "CAM-DEMO-05", nome: "Almoxarifado", setor: "Operacional", modelo: "DS-2CDXXXX", x: 208, y: 40, direcao: 250, fov: 75, alcance: 45, util: 70, status: "operacional", ip: "192.0.2.14", recursos: ["Pessoas", "Veículos"], manutencao: "2027-01-20", interna: false },
+    { id: "CAM-DEMO-06", nome: "Pátio operacional", setor: "Operacional", modelo: "DS-2CDXXXX", x: 246, y: 122, direcao: 200, fov: 90, alcance: 45, util: 70, status: "desativada", ip: "192.0.2.15", recursos: [], manutencao: "", interna: false },
+    { id: "CAM-DEMO-07", nome: "Lagoa / muro leste", setor: "Perímetro", modelo: "DS-2CDXXXX", x: 318, y: 86, direcao: 300, fov: 70, alcance: 60, util: 65, status: "operacional", ip: "192.0.2.16", recursos: ["Pessoas"], manutencao: "2027-02-28", interna: false },
+    { id: "CAM-DEMO-08", nome: "Refeitório (interna)", setor: "Administrativo", modelo: "DS-2CDXXXX", x: 129, y: 169, direcao: 90, fov: 110, alcance: 40, util: 75, status: "operacional", ip: "192.0.2.17", recursos: ["Pessoas"], manutencao: "", interna: true },
+    { id: "CAM-DEMO-09", nome: "Galpão operacional (interna)", setor: "Operacional", modelo: "DS-2CDXXXX", x: 204, y: 160, direcao: 95, fov: 90, alcance: 70, util: 70, status: "operacional", ip: "192.0.2.18", recursos: ["Pessoas"], manutencao: "2027-04-15", interna: true },
   ],
 };
