@@ -147,7 +147,7 @@
   ['Migração Kubuntu','Kubuntu','Mais de 300 estações','Liderei a migração para Linux mantendo a autenticação no Active Directory. Automatizei a configuração dos nomes das máquinas, das políticas de grupo e das impressoras.','project0'],
   ['Sala Vanguardeira','Sala Vanguardeira','Mais de 60 TV Boxes reaproveitadas','Participei da transformação de TV Boxes em estações Linux para um laboratório de ensino. Preparei os dispositivos, configurei a rede e testei a conectividade.','project2'],
   ['Sistema de Selos','Sistema de Selos','Controle de acesso veicular','Desenvolvi um sistema em Django para consultar selos por QR Code, acompanhar ocorrências e revisar leituras de placas.','project1'],
-  ['Mapa CFTV','Mapa CFTV','Cobertura e pontos cegos','Criei um mapa offline para visualizar o campo de visão das câmeras e auditar acessos. Você pode simular uma falha com dados fictícios.','project4'],
+  ['Mapa CFTV','Mapa CFTV','Cobertura e pontos cegos','Criei um mapa offline para identificar pontos cegos na cobertura das câmeras. O sistema também registra quem acessa as imagens.','project4'],
   ['Sentinela','Sentinela','IA local para suporte técnico','Montei um ambiente com Docker, Ollama e Open WebUI. Em laboratório, testei consultas à API do Zabbix para apoiar o diagnóstico de incidentes.','project3'],
   ['Lâmina Rubra','Lâmina Rubra','Desenvolvimento em Kotlin e libGDX','Fora da infraestrutura, desenvolvi um motor para executar um jogo J2ME no Windows, Linux e Android com os arquivos originais do jogador.','project5'],
   ['Contato','Vamos conversar?','Infraestrutura, redes e automação','Estou em Três Corações, Minas Gerais. Entre em contato para conversar sobre os projetos ou oportunidades em TI.','contact','Contato']
@@ -163,7 +163,7 @@
   [SERVICES[0].cover,'Ilustração da migração das estações para Kubuntu',titles[0],'network'],
   [SERVICES[2].cover,'Estações Linux no laboratório da Sala Vanguardeira',titles[2],'chip'],
   [SERVICES[1].cover,'Ilustração do sistema de gestão de selos veiculares',titles[1],'scan'],
-  [SERVICES[4].cover,'Demonstração com dados fictícios de cobertura de câmeras',titles[4],'camera'],
+  [SERVICES[4].cover,'Mapa de cobertura das câmeras com dados fictícios',titles[4],'camera'],
   [SERVICES[3].cover,'Ilustração do assistente de IA local',titles[3],'audio'],
   [SERVICES[5].cover,'Captura do projeto Lâmina Rubra',titles[5],'game'],
   ['img/luis-florencio.webp','Retrato de Luis O. Florencio','Luis O. Florencio','person']

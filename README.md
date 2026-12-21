@@ -2,7 +2,7 @@
 
 [Portfólio](https://lteodoro780.github.io/) · [Rede](https://lteodoro780.github.io/#rede) · [Recrutador](https://lteodoro780.github.io/#recrutador)
 
-A apresentação começa ao abrir o globo. São nove etapas de 10,5 segundos, em ciclo contínuo. Depois de Contato, a apresentação volta ao início. Arraste para girar, use as setas para navegar ou escolha um marcador para ver uma imagem. O botão entre as setas pausa e retoma a apresentação e o globo. A preferência por movimento reduzido é respeitada. As rotas ilustram o portfólio e os projetos usam dados de demonstração.
+A apresentação começa ao abrir o globo. São nove etapas de 10,5 segundos, em ciclo contínuo. Depois de Contato, a apresentação volta ao início. Arraste para girar, use as setas para navegar ou escolha um marcador para ver uma imagem. O botão entre as setas pausa e retoma a apresentação e o globo. A preferência por movimento reduzido é respeitada. No terminal, use `projects --list` para ver os projetos e `open cftv` para abrir a ficha do Mapa CFTV.
 
 ## Publicação
 
@@ -10,8 +10,8 @@ O GitHub Pages serve a raiz da branch main. Edite os arquivos em `frontend/publi
 
 - A página inicial usa `index.html`, `site.css` e `static/js/`.
 - `tour.js` controla o globo, as prévias e a reprodução. O mapa em `land.js` usa [Natural Earth](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson).
-- `network.js` e `main.noc-v5.js` controlam a topologia, as janelas e as simulações. Os dados do perfil estão em `profile.js`.
-- Os estudos de caso e a demonstração do Mapa CFTV permanecem em `casos/` e `demos/mapa-cftv/`.
+- `network.js` e `main.noc-v5.js` controlam a topologia, as janelas e o terminal. Os dados do perfil estão em `profile.js`.
+- Os estudos de caso ficam em `casos/`. O endereço antigo `demos/mapa-cftv/` redireciona para o estudo de caso de CFTV.
 
 Com Node.js 22 e Python 3, gere e valide a cópia publicada a partir da raiz.
 

@@ -25,7 +25,7 @@ const SERVICES = [
     ],
     "sla": null,
     "repo": "https://github.com/lteodoro780/tluizlabs/blob/main/kubuntu-enterprise/deployment-300-estacoes.md",
-    "demo": "./casos/migracao-kubuntu.html"
+    "caseStudy": "./casos/migracao-kubuntu.html"
   },
   {
     "id": "02",
@@ -40,7 +40,7 @@ const SERVICES = [
     ],
     "sla": null,
     "repo": "https://github.com/lteodoro780/sistema-selos-veiculares",
-    "demo": "./casos/sistema-de-selos.html"
+    "caseStudy": "./casos/sistema-de-selos.html"
   },
   {
     "id": "03",
@@ -55,7 +55,7 @@ const SERVICES = [
     ],
     "sla": null,
     "repo": "https://github.com/lteodoro780/vanguardeira-project",
-    "demo": "./casos/sala-vanguardeira.html"
+    "caseStudy": "./casos/sala-vanguardeira.html"
   },
   {
     "id": "04",
@@ -70,14 +70,14 @@ const SERVICES = [
     ],
     "sla": null,
     "repo": "https://github.com/lteodoro780/SENTINELA-AI",
-    "demo": "./casos/sentinela-ai.html"
+    "caseStudy": "./casos/sentinela-ai.html"
   },
   {
     "id": "05",
     "name": "MAPA CFTV",
     "cover": "./img/cftv/mapa-escuro.webp",
     "status": "operational",
-    "desc": "Mapa offline de câmeras de segurança em Django e MapLibre: cones de cobertura, pontos cegos, vídeo ao vivo autenticado, perfis de acesso e auditoria. Capturas de uma demonstração com dados fictícios.",
+    "desc": "Mapa offline de câmeras de segurança em Django e MapLibre: cones de cobertura, pontos cegos, vídeo ao vivo autenticado, perfis de acesso e auditoria. As capturas usam dados fictícios.",
     "stack": [
       "Django",
       "MapLibre",
@@ -85,7 +85,7 @@ const SERVICES = [
     ],
     "sla": null,
     "repo": "",
-    "demo": "./casos/mapa-cftv.html"
+    "caseStudy": "./casos/mapa-cftv.html"
   }
 ];
 const SKILL_GROUPS = [

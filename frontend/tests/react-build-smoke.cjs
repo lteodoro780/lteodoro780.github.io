@@ -12,9 +12,13 @@ async function smoke(browser, artifacts, width, height) {
   const click = selector=>page.locator(selector).click();
   const fits = async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Rolagem horizontal');
   const capture=async name=>page.screenshot({path:artifacts+'/'+name+'-'+width+'.png',fullPage:true});
+  async function noSimulator(){
+    assert.equal(await page.locator('[data-go^="demo"], #sim, a[href*="/demos/"]').count(),0);
+  }
   async function visit(route){
     const res=await page.goto(base+route,{waitUntil:'domcontentloaded'});
     assert.equal(res.status(),200,route);
+    await noSimulator();
     await fits();
   }
   try {
@@ -54,19 +58,39 @@ async function smoke(browser, artifacts, width, height) {
     await capture('rede');
     await click('.device.cftv');
     assert.match(await page.locator('dialog h2').innerText(),/Mapa CFTV/);
-    await click('dialog [data-go="demo4"]');
-    await page.locator('#sim').waitFor();
-    await click('#previous');
+    await noSimulator();
+    assert.equal(await page.locator('dialog .btn.primary').getAttribute('href'),base+'/casos/mapa-cftv.html');
     await click('#close');
     await click('#seeEarth');
     assert.equal(await page.locator('#playTour').getAttribute('aria-label'),'Pausar apresentação');
     await click('#intro [data-go="work"]');
     assert.equal(await page.locator('dialog .cover').count(),6);
     await click('#close');
+    await click('#console');
+    assert.doesNotMatch(await page.locator('#examples').innerText(),/demo/i);
+    await page.locator('#cmd').fill('demo cftv');
+    await page.locator('#cmd').press('Enter');
+    assert.match(await page.locator('#out').innerText(),/Comando desconhecido/);
+    await page.getByRole('button',{name:'open cftv',exact:true}).click();
+    assert.match(await page.locator('dialog h2').innerText(),/Mapa CFTV/);
+    await noSimulator();
+    await click('#previous');
+    assert.ok(await page.locator('#cmd').isVisible());
+    await click('#close');
     await click('#recruit');
     assert.ok(await page.locator('#resume').isVisible());
     await fits();
     await capture('recrutador');
+    const cases=['migracao-kubuntu','sistema-de-selos','sala-vanguardeira','sentinela-ai','mapa-cftv'];
+    for(let i=0;i<6;i++){
+      await click('#resume [data-go="project'+i+'"]');
+      await noSimulator();
+      const target=i===5?'https://github.com/lteodoro780/lamina-rubra':base+'/casos/'+cases[i]+'.html';
+      assert.equal(await page.locator('dialog .btn.primary').getAttribute('href'),target);
+      assert.doesNotMatch(await page.locator('dialog').innerText(),/simula|abrir mapa/i);
+      await page.locator('dialog figure img').evaluate(img=>img.decode());
+      await click('#close');
+    }
     await click('#resume [data-go="contact"]');
     assert.equal(await page.locator('dialog a[href^="mailto:"]').getAttribute('href'),'mailto:lteodoro780@gmail.com');
     assert.equal(await page.locator('dialog form').count(),0);
@@ -77,11 +101,14 @@ async function smoke(browser, artifacts, width, height) {
       await img.evaluate(el=>el.decode());
     }
     await capture('projetos');
-    for(const id of ['sistema-de-selos','migracao-kubuntu','sala-vanguardeira','sentinela-ai','mapa-cftv']){
+    for(const id of cases){
       await visit('/casos/'+id+'.html');
       await page.locator('h1').first().waitFor();
       await capture(id);
     }
+    await page.goto(base+'/demos/mapa-cftv/index.html');
+    await page.waitForURL(base+'/casos/mapa-cftv.html');
+    await noSimulator();
     await visit('/bastidores.html');
     assert.equal(await page.locator('figure.photo').count(),10);
     await click('[data-filter="Hardware"]');
