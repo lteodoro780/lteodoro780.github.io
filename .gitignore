@@ -1,0 +1,30 @@
+# Segredos e arquivos de ambiente
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+credentials*.json
+tokens.json
+secrets.json
+
+# Dependências e saídas locais de build e testes
+node_modules/
+frontend/node_modules/
+frontend/build/
+frontend/artifacts/
+test-artifacts/
+.qa/
+
+# Temporários e do sistema/editor
+.DS_Store
+Thumbs.db
+*.log
+*.bak
+*.tmp
+*.swp
+.vscode/
+.idea/
