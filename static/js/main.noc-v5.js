@@ -33,13 +33,7 @@ updateTime();setInterval(updateTime,1000)
 function setMotion(val){
  activeMotion=val
  document.body.classList.toggle('still',!val)
- symbol('motion',val?'pause':'play',val?'Pausar animações':'Retomar animações')
  syncNetwork()
-}
-try{if(localStorage.getItem('noc.motion')==='off')activeMotion=false}catch{}
-$('motion').onclick=()=>{
- setMotion(!activeMotion)
- try{if(activeMotion)localStorage.removeItem('noc.motion');else localStorage.setItem('noc.motion','off')}catch{}
 }
 setMotion(activeMotion)
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>setMotion(!e.matches))
@@ -91,7 +85,7 @@ function mode(rec){
  if(win.open)win.close()
  $('home').hidden=rec;$('resume').hidden=!rec
  $('immersive').setAttribute('aria-pressed',!rec);$('recruit').setAttribute('aria-pressed',rec)
- $('motion').hidden=rec;document.body.classList.toggle('reader',rec)
+ document.body.classList.toggle('reader',rec)
  menu(false);selected('home');scrollTo(0,0)
  syncNetwork()
 }

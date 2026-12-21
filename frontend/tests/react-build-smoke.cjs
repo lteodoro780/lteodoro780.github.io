@@ -21,12 +21,19 @@ async function smoke(browser, artifacts, width, height) {
     await visit('/');
     assert.equal(await page.locator('#playTour').getAttribute('aria-label'),'Pausar apresentação');
     assert.equal(await page.locator('#steps button').count(),9);
+    assert.equal(await page.locator('footer #motion').count(),0);
     assert.ok(await page.locator('#sphere').isVisible());
     await capture('inicio');
     // No interaction before this assertion. The first slide must advance by itself.
     await page.locator('#slide h1').waitFor({timeout:22000});
-    await click('#playTour');
     assert.match(await page.locator('#slide h1').innerText(),/Desde 2021/);
+    // A manual jump to Contact must still wrap to the intro without a click.
+    await click('#steps button:last-child');
+    assert.match(await page.locator('#slide h1').innerText(),/Vamos conversar/);
+    await page.locator('#intro').waitFor({state:'visible',timeout:22000});
+    assert.equal(await page.locator('#playTour').getAttribute('aria-label'),'Pausar apresentação');
+    await click('#nextSlide');
+    await click('#playTour');
     assert.equal(await page.locator('#playTour').getAttribute('aria-label'),'Continuar apresentação');
     for (const [i,name] of ['Kubuntu','Vanguardeira','Selos','CFTV','Sentinela','Lâmina'].entries()){
       await click('#nextSlide');
@@ -35,10 +42,13 @@ async function smoke(browser, artifacts, width, height) {
       await fits();
       if (i===1) await capture('foto');
     }
+    assert.equal(await page.locator('#playTour').getAttribute('aria-label'),'Continuar apresentação');
+    await click('#playTour');
     await click('#openPhoto');
     assert.match(await page.locator('dialog h2').innerText(),/Lâmina Rubra/);
     await page.keyboard.press('Escape');
     await click('#hidePhoto');
+    assert.equal(await page.locator('#playTour').getAttribute('aria-label'),'Pausar apresentação');
     await click('#seeNetwork');
     assert.equal(await page.locator('.device').count(),7);
     await capture('rede');
@@ -49,6 +59,7 @@ async function smoke(browser, artifacts, width, height) {
     await click('#previous');
     await click('#close');
     await click('#seeEarth');
+    assert.equal(await page.locator('#playTour').getAttribute('aria-label'),'Pausar apresentação');
     await click('#intro [data-go="work"]');
     assert.equal(await page.locator('dialog .cover').count(),6);
     await click('#close');

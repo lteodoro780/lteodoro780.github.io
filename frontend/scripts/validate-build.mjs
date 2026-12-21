@@ -13,7 +13,7 @@ const expected = ['index.html','projetos.html','bastidores.html','curriculo.html
   ...['lab-debian','lab-implantado','lote-b13','placa-arm','hardware-aberto','componentes-arm','tvbox-preparacao','desktop-linux','scripts-tvbox','ffmpeg-stream'].map(id=>'img/registro/'+id+'.webp'),
   ...entrypoints];
 for (const p of expected) assert.ok(fs.statSync(path.join(root,p)).size, 'Arquivo vazio: '+p);
-const html = read('index.html');
+const html = read('index.html').replace(/\?v=[0-9.]+(?=")/g,'');
 for (const file of entrypoints) {
   assert.ok(html.includes('"'+file+'"'), 'Referência ausente: '+file);
   if (file.endsWith('.js')) execFileSync(process.execPath,['--check',path.join(root,file)]);
