@@ -130,6 +130,19 @@ async function smoke(browser, artifacts, width, height) {
       await demo.locator('#fechar-painel').click();
     }
     await checkMap('#mapa.maplibregl-map');
+    assert.equal(await demo.locator('#btn-3d').getAttribute('aria-pressed'),'true');
+    await demo.locator('#btn-tema').click();
+    assert.equal(await demo.locator('html').getAttribute('data-theme'),'escuro');
+    await demo.locator('#busca').fill('CAM-DEMO-09');
+    await demo.locator('#busca').press('Enter');
+    assert.equal(await demo.locator('#p-titulo').innerText(),'CAM-DEMO-09');
+    assert.equal(await demo.locator('.predio-rot[hidden]').count(),1);
+    await demo.locator('#fechar-painel').click();
+    assert.equal(await demo.locator('.predio-rot[hidden]').count(),0);
+    await demo.locator('#btn-3d').click();
+    assert.equal(await demo.locator('#btn-3d').getAttribute('aria-pressed'),'false');
+    await demo.locator('#btn-3d').click();
+    assert.equal(await demo.locator('#btn-3d').getAttribute('aria-pressed'),'true');
     // Reproduce a browser without WebGL, preserving the normal 2D canvas.
     await demo.addInitScript(()=>{
       const original=HTMLCanvasElement.prototype.getContext;
