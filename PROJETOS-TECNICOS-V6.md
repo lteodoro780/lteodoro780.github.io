@@ -1,5 +1,7 @@
 # L0·NOC V6 — Projetos Técnicos
 
+> **Documento histórico.** Para editar, testar ou publicar o site atual, consulte o [guia de publicação](README.md#publicação).
+
 A janela **Projetos Técnicos** substitui a antiga **Telemetria** no desktop interativo e no celular.
 
 ## Repositórios públicos
@@ -17,7 +19,7 @@ Os links apresentados ao público direcionam a repositórios e documentação p�
 
 - Build React e smoke tests em desktop e celular: https://github.com/lteodoro780/lteodoro780.github.io/actions/runs/38663942581
 - Pull request: https://github.com/lteodoro780/lteodoro780.github.io/pull/7
-- Versão V5 anterior preservada na branch `backup-v5-antes-projetos-tecnicos-v6-20261014`.
+- Versão V5 anterior preservada na tag `arquivo/v5-antes-projetos-tecnicos-v6-20261014`.
 
 A aplicação de origem fica em `frontend/`; a saída compilada fica na raiz para GitHub Pages.
 
