@@ -9,6 +9,7 @@
   const LON_M = 111320 * Math.cos((D.origin.lat * Math.PI) / 180);
   const toLL = ([x, y]) => [D.origin.lon + x / LON_M, D.origin.lat + y / LAT_M];
   const toXY = ({ lng, lat }) => [(lng - D.origin.lon) * LON_M, (lat - D.origin.lat) * LAT_M];
+  const campus = criarCampus(D, toLL);
   const $ = (id) => document.getElementById(id);
 
   const STATUS = {
@@ -24,7 +25,7 @@
   };
   const PALETAS = {
     escuro: { fundo: "#14161b", quadra: "#181b21", lote: "#262a31", ext: "#3a3e46", via: "#2b2f37", verde: "#1b2620", agua: "#1d3550", estac: "#1f2229", campus: "#17191f", muro: "#3f4652" },
-    claro: { fundo: "#f2f1ee", quadra: "#ecebe7", lote: "#dddbd6", ext: "#d6d9e0", via: "#ffffff", verde: "#dce8d6", agua: "#a9cdea", estac: "#e6e4e0", campus: "#efeeea", muro: "#b9bec8" },
+    claro: { fundo: "#f2f1ee", quadra: "#d8d7cf", lote: "#dddbd6", ext: "#d6d9e0", via: "#aaa9a6", verde: "#dce8d6", agua: "#a9cdea", estac: "#e6e4e0", campus: "#efeeea", muro: "#b9bec8" },
     satelite: { fundo: "#2c3524", quadra: "#363f2c", lote: "#7d7871", ext: "#8f8a83", via: "#4e4d49", verde: "#29421f", agua: "#1f4256", estac: "#47463f", campus: "#323a28", muro: "#6b6a62" },
   };
 
@@ -80,7 +81,7 @@
   const cameras = D.cameras.map((c) => ({ ...c, recursos: [...c.recursos] }));
   const auditoria = [];
   const marcadores = {};
-  let perfil = "admin", modo = "visualizacao", tema = "escuro", base = "mapa", tresD = true;
+  let perfil = "admin", modo = "visualizacao", tema = "claro", base = "mapa", tresD = true;
   let selecionada = null, movendo = false, pausado = false, aba = "vivo";
   let mapa = null, plano = null;
 
@@ -208,19 +209,17 @@
         { id: "muro", type: "line", source: "campus", paint: { "line-color": p.muro, "line-width": 1.5, "line-dasharray": [3, 2] } },
         { id: "predios", type: "fill", source: "predios", paint: { "fill-color": p.lote, "fill-outline-color": p.ext } },
         { id: "cegos", type: "fill", source: "cegos", paint: { "fill-color": "#dc2626", "fill-opacity": 0.32, "fill-antialias": false } },
-        { id: "ext", type: "fill", source: "ext", paint: { "fill-color": "#f87171", "fill-opacity": 0.24 } },
+        { id: "ext", type: "fill", source: "ext", paint: { "fill-color": "#ef7e39", "fill-opacity": 0.31 } },
         { id: "b2", type: "fill", source: "b2", paint: { "fill-color": "#f59e0b", "fill-opacity": 0.5 } },
         { id: "b1", type: "fill", source: "b1", paint: { "fill-color": "#fcd34d", "fill-opacity": 0.28 } },
-        { id: "cont", type: "line", source: "cont", paint: { "line-color": ["case", ["==", ["get", "sel"], 1], "#60a5fa", "#ef4444"], "line-width": ["case", ["==", ["get", "sel"], 1], 2.5, 1], "line-opacity": 0.75 } },
+        { id: "cont", type: "line", source: "cont", paint: { "line-color": ["case", ["==", ["get", "sel"], 1], "#64fff0", "#ffc13b"], "line-width": ["case", ["==", ["get", "sel"], 1], 2.5, 1], "line-opacity": 0.75 } },
         { id: "predios-3d", type: "fill-extrusion", source: "predios", filter: ["==", ["get", "campus"], 0], layout: { visibility: tresD ? "visible" : "none" },
           paint: { "fill-extrusion-color": p.lote, "fill-extrusion-height": ["get", "h"], "fill-extrusion-opacity": 0.92 } },
-        // Prédios do campus semitransparentes, para enxergar os cones das câmeras internas
-        { id: "campus-3d", type: "fill-extrusion", source: "predios", filter: ["==", ["get", "campus"], 1], layout: { visibility: tresD ? "visible" : "none" },
-          paint: { "fill-extrusion-color": p.ext, "fill-extrusion-height": ["get", "h"], "fill-extrusion-opacity": 0.6 } },
       ],
     };
   }
   function pintar() {
+    campus.pintar(mapa, tema, base);
     if (plano) return atualizar();
     const p = PALETAS[base === "satelite" ? "satelite" : tema];
     const set = (l, k, v) => mapa.setPaintProperty(l, k, v);
@@ -228,19 +227,34 @@
     set("parques", "fill-color", p.verde); set("estac", "fill-color", p.estac); set("agua", "fill-color", p.agua);
     set("ruas", "line-color", p.via); set("muro", "line-color", p.muro);
     set("predios", "fill-color", p.lote); set("predios", "fill-outline-color", p.ext);
-    set("predios-3d", "fill-extrusion-color", p.lote); set("campus-3d", "fill-extrusion-color", p.ext);
+    set("predios-3d", "fill-extrusion-color", p.lote);
   }
 
-  const limitesCampus = () => [toLL([-25, -25]), toLL([355, 255])];
+  // No retrato, alinhar o maior lado do campus à altura disponível.
+  function orientacao() {
+    const retrato = window.innerWidth < window.innerHeight * .73;
+    return { pitch: tresD ? (retrato ? 30 : 43) : 0, bearing: tresD && retrato ? 90 : 0 };
+  }
   function vistaInicial(anim) {
     if (plano) { plano.limites = null; return atualizar(); }
-    const cel = window.innerWidth <= 760;
-    const pad = cel
-      ? { top: 170, bottom: selecionada ? window.innerHeight * 0.58 + 10 : 30, left: 10, right: 10 }
-      : { top: 120, bottom: 60, left: 40, right: selecionada ? 440 : 40 };
-    const cam = mapa.cameraForBounds(limitesCampus(), { padding: pad });
-    mapa.jumpTo({ center: cam.center, zoom: cam.zoom + (tresD && !cel ? 0.1 : 0) });
-    mapa.easeTo({ pitch: tresD ? 55 : 0, bearing: tresD ? -18 : 0, duration: anim ? 700 : 0 });
+    const w = mapa.getCanvas().clientWidth, h = mapa.getCanvas().clientHeight;
+    const cel = w <= 760;
+    const topo = Math.min(h * .35, cel ? 204 : w <= 1110 ? 155 : 96);
+    const fundo = selecionada && cel ? h * .58 : cel ? 40 : 62;
+    const direita = selecionada && !cel ? 400 : 0;
+    const {pitch, bearing} = orientacao();
+    const largura = bearing ? 230 : 330, prof = bearing ? 330 : 230;
+    const ang = pitch * Math.PI / 180;
+    const livre = Math.max(80, h-topo-fundo);
+    const larguraLivre = (w-direita) * .95;
+    // Compensar o aumento do lado próximo na projeção em perspectiva.
+    const k = Math.min(larguraLivre / (largura + larguraLivre * prof * Math.sin(ang)/(3*h)),
+      livre / (prof * Math.cos(ang)));
+    const deslocamento = prof * k * Math.sin(ang) / (3*h);
+    const centroY = (topo-fundo)/2 - prof*k*Math.cos(ang)*deslocamento/2;
+    const zoom = Math.log2(k * 40075017 / 512);
+    mapa.easeTo({ center: toLL([165,115]), zoom, pitch, bearing,
+      offset: [-direita/2, centroY], duration: anim ? 600 : 0 });
   }
 
   // Sem WebGL, desenha no Canvas 2D com os mesmos dados, cones e marcadores.
@@ -299,6 +313,7 @@
     ctx.setLineDash([5,4]);
     forma([...D.campus,D.campus[0]], null, p.muro, 1.5);
     ctx.setLineDash([]);
+    ctx.drawImage(campus.piso,x,y-230*k,330*k,230*k);
     todosPredios.forEach(b => forma(b.pts, b.campus ? p.ext : p.lote, p.ext));
     if ($("c-predios").checked) {
       ctx.font = "11px system-ui";
@@ -323,10 +338,11 @@
   }
 
   function iniciarMapa() {
+    campus.pintar(null, tema, base);
     try {
       mapa = new maplibregl.Map({
         container: "mapa", style: estilo(), center: toLL([165, 115]), zoom: 17,
-        attributionControl: false, maxPitch: 70,
+        antialias: true, attributionControl: false, maxPitch: 70,
         maxBounds: [toLL([-500, -450]), toLL([850, 700])],
       });
     } catch (error) {
@@ -336,6 +352,7 @@
     mapa.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
     mapa.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
     mapa.on("load", () => {
+      campus.instalar(mapa);
       D.predios.forEach((p) => {
         const cx = p.pts.reduce((s, q) => s + q[0], 0) / p.pts.length, cy = p.pts.reduce((s, q) => s + q[1], 0) / p.pts.length;
         const el = document.createElement("div"); el.className = "predio-rot"; el.textContent = p.nome;
@@ -346,6 +363,7 @@
       atualizar();
       document.body.dataset.pronto = "1";
     });
+    mapa.on("resize", () => { if (document.body.dataset.pronto && !$("app").hidden) vistaInicial(false); });
     mapa.on("click", (e) => {
       if (!movendo) return;
       moverPara(...toXY(e.lngLat));
@@ -382,6 +400,7 @@
 
   /* ---------- Atualização ---------- */
   function atualizar() {
+    document.body.classList.toggle("maquete", tresD);
     if (!plano && (!mapa || !mapa.getSource("ext") || !marcadores[cameras[0].id])) return;
     const vis = new Set(visiveis().map((c) => c.id));
     cameras.forEach((c) => {
@@ -396,6 +415,10 @@
     const r = cegosOn ? geoCegos() : null;
     if (plano) desenharPlano(g, r);
     else {
+      const foco = cameras.find(c => c.id === selecionada && vis.has(c.id));
+      const aberto = foco ? D.predios.findIndex(b => dentro([foco.x, foco.y], b.pts)) : -1;
+      campus.mostrar(tresD, aberto);
+      document.querySelectorAll(".predio-rot").forEach((el,i) => { el.hidden = tresD && aberto === i; });
       ["ext", "b2", "b1", "cont"].forEach((k) => mapa.getSource(k).setData(g[k]));
       mapa.getSource("cegos").setData(r ? r.geo : fc([]));
     }
@@ -417,8 +440,8 @@
     preencherPainel(c);
     if (plano) return atualizar();
     const p = mapa.project(toLL([c.x, c.y]));
-    if (p.x > mapa.getCanvas().clientWidth - 440 || p.x < 40 || p.y < 120 || p.y > mapa.getCanvas().clientHeight - 60) {
-      mapa.easeTo({ center: toLL([c.x, c.y]), padding: { right: window.innerWidth > 760 ? 400 : 0, bottom: window.innerWidth > 760 ? 0 : window.innerHeight * 0.58 }, duration: 500 });
+    if (c.interna || window.innerWidth <= 760 || p.x > mapa.getCanvas().clientWidth - 440 || p.x < 40 || p.y < 120 || p.y > mapa.getCanvas().clientHeight - 60) {
+      mapa.easeTo({ center: toLL([c.x, c.y]), offset: window.innerWidth > 760 ? [-200, 0] : [0, 94 - window.innerHeight * .29], duration: 500 });
     }
     atualizar();
   }
@@ -569,13 +592,18 @@
   $("btn-3d").addEventListener("click", () => {
     tresD = !tresD;
     $("btn-3d").classList.toggle("ativo", tresD);
-    ["predios-3d", "campus-3d"].forEach((l) => mapa.setLayoutProperty(l, "visibility", tresD ? "visible" : "none"));
-    mapa.easeTo({ pitch: tresD ? 55 : 0, bearing: tresD ? -18 : 0, duration: 700 });
+    $("btn-3d").setAttribute("aria-pressed", String(tresD));
+    $("btn-3d").textContent = tresD ? "⬢ 3D" : "▱ 2D";
+    mapa.setLayoutProperty("predios-3d", "visibility", tresD ? "visible" : "none");
+    mapa.setLayoutProperty("piso", "visibility", tresD ? "visible" : "none");
+    atualizar();
+    vistaInicial(true);
   });
   $("btn-tema").addEventListener("click", () => {
     tema = tema === "escuro" ? "claro" : "escuro";
     document.documentElement.dataset.theme = tema;
-    $("btn-tema").textContent = tema === "escuro" ? "☾" : "☀";
+    $("btn-tema").textContent = tema === "escuro" ? "☀ Dia" : "☾ Noite";
+    $("btn-tema").setAttribute("aria-label", tema === "escuro" ? "Mudar para dia" : "Mudar para noite");
     pintar();
   });
   $("btn-enquadrar").addEventListener("click", () => {
@@ -586,7 +614,8 @@
       return atualizar();
     }
     mapa.fitBounds([toLL([Math.min(...xs) - 30, Math.min(...ys) - 30]), toLL([Math.max(...xs) + 30, Math.max(...ys) + 30])],
-      { padding: { top: 120, bottom: 60, left: 40, right: selecionada && window.innerWidth > 760 ? 440 : 40 }, pitch: tresD ? 55 : 0, bearing: tresD ? -18 : 0, duration: 700 });
+      { padding: { top: window.innerWidth <= 760 ? 205 : 120, bottom: 60, left: 40,
+        right: selecionada && window.innerWidth > 760 ? 440 : 40 }, ...orientacao(), duration: 700 });
   });
   $("btn-inicio").addEventListener("click", () => vistaInicial(true));
 

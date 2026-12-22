@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="escuro">
+<html lang="pt-BR" data-theme="claro">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mapa CFTV | Demonstração</title>
   <meta name="description" content="Demonstração do Mapa CFTV no navegador: câmeras fictícias num mapa 3D com cones de cobertura barrados pelos prédios, área útil, pontos cegos, vídeo sintético, perfis e auditoria.">
   <link rel="stylesheet" href="vendor/maplibre-gl.css?v=4.7.1">
-  <link rel="stylesheet" href="style.css?v=20261221c">
+  <link rel="stylesheet" href="style.css?v=20261222d">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -57,8 +57,8 @@
             <label><input type="checkbox" id="c-cones" checked> Cones de cobertura</label>
             <label><input type="checkbox" id="c-util" checked> Área útil e área externa</label>
             <label><input type="checkbox" id="c-cegos"> Pontos cegos</label>
-            <label><input type="checkbox" id="c-rotulos" checked> Rótulos das câmeras</label>
-            <label><input type="checkbox" id="c-predios" checked> Nomes dos prédios</label>
+            <label><input type="checkbox" id="c-rotulos"> Rótulos das câmeras</label>
+            <label><input type="checkbox" id="c-predios"> Nomes dos prédios</label>
             <hr>
             <button type="button" id="btn-exportar">⇩ Exportar câmeras (CSV)</button>
             <button type="button" id="btn-auditoria">Auditoria da sessão</button>
@@ -69,19 +69,22 @@
     </div>
 
     <div class="flutua dir barra">
-      <button type="button" id="btn-enquadrar">⛶ <span>Enquadrar</span></button>
-      <button type="button" id="btn-cones">◭ <span id="txt-cones">Ocultar cones</span></button>
-      <button type="button" id="btn-modelo">⇩ <span>Modelo CSV</span></button>
-      <button type="button" id="btn-inicio">⌂ <span>Início</span></button>
+      <button type="button" id="btn-enquadrar" title="Enquadrar câmeras" aria-label="Enquadrar câmeras">⛶ <span>Enquadrar</span></button>
+      <button type="button" id="btn-cones" title="Mostrar ou ocultar cones" aria-label="Mostrar ou ocultar cones">◭ <span id="txt-cones">Ocultar cones</span></button>
+      <button type="button" id="btn-modelo" title="Baixar modelo CSV" aria-label="Baixar modelo CSV">⇩ <span>Modelo CSV</span></button>
+      <button type="button" id="btn-inicio" title="Vista inicial" aria-label="Vista inicial">⌂ <span>Início</span></button>
       <div class="seg modo" role="group" aria-label="Modo">
         <button type="button" data-modo="visualizacao" class="on">VISUALIZAÇÃO</button><button type="button" data-modo="edicao">EDIÇÃO</button>
       </div>
-      <button type="button" id="btn-3d" class="on3d">⬢ 3D</button>
-      <button type="button" id="btn-tema" aria-label="Alternar tema">☾</button>
+      <button type="button" id="btn-3d" class="on3d" aria-pressed="true" aria-label="Alternar 3D">⬢ 3D</button>
+      <button type="button" id="btn-tema" aria-label="Mudar para noite">☾ Noite</button>
       <span id="usuario" class="usuario"></span>
       <button type="button" id="btn-sair" class="sair">Sair</button>
     </div>
 
+    <div class="estado-mapa" aria-hidden="true">
+      <span>Operacional</span><span>Manutenção</span><span>Offline</span><span>Desativada</span>
+    </div>
     <div id="cobertura" class="cobertura" hidden></div>
     <div id="aviso-mover" class="aviso-mover" hidden>Clique no mapa para a nova posição da câmera · <button type="button" id="cancelar-mover">cancelar</button></div>
     <div class="selo">DEMONSTRAÇÃO · DADOS FICTÍCIOS · <a href="../../casos/mapa-cftv.html">estudo de caso</a></div>
@@ -138,6 +141,7 @@
 
   <script src="vendor/maplibre-gl.js?v=4.7.1"></script>
   <script src="data.js?v=20261221b"></script>
-  <script src="app.js?v=20261221c"></script>
+  <script src="campus.js?v=20261222d"></script>
+  <script src="app.js?v=20261222d"></script>
 </body>
 </html>
