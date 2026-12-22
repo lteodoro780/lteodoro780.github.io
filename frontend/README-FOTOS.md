@@ -1,7 +1,5 @@
 # Galeria de registros reais
 
-Os metadados e legendas estão em `src/content/galleryPhotos.js`.
-As cópias otimizadas ficam em `public/img/registro/`.
-A página de galeria estática está em `public/bastidores.html`.
-As fotos não substituem a documentação dos estudos de caso.
-Nenhum dado de CFTV/topologia foi incorporado ao pacote.
+Edite a [galeria estática](public/bastidores.html) e mantenha as imagens otimizadas e as miniaturas em [img/registro/](public/img/registro/).
+
+Antes de publicar, confira a legenda e o texto alternativo de cada imagem. Revise também o arquivo em tamanho original e os metadados para evitar dados pessoais e detalhes de redes internas. Gere a cópia da raiz e teste a navegação conforme o [guia de publicação](../README.md#publicação).

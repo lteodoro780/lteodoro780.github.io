@@ -1,3 +1,5 @@
+ARQUIVO HISTÓRICO DA V2. Consulte README.md para editar e publicar a versão atual.
+
 L0·NOC — Luis O. Florencio | Portfólio definitivo v2
 
 Esta versão foi criada SOBRE o ZIP definitivo enviado, preservando o React compilado,

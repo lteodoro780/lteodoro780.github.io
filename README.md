@@ -28,4 +28,8 @@ npx playwright install chromium
 node tests/portfolio-smoke.mjs
 ```
 
-Confira o diff da fonte e da raiz, abra um pull request e aguarde os testes antes de mesclar. Para voltar ao conteúdo anterior à V5, reverta o commit de publicação pelo GitHub. A branch [backup/pre-noc-v5-915c277](https://github.com/lteodoro780/lteodoro780.github.io/tree/backup/pre-noc-v5-915c277) guarda o estado original.
+Confira o diff da fonte e da raiz, abra um pull request e aguarde os testes antes de mesclar. Para consultar o estado anterior à V5, abra a tag [arquivo/pre-noc-v5-915c277](https://github.com/lteodoro780/lteodoro780.github.io/tree/arquivo/pre-noc-v5-915c277).
+
+## Histórico
+
+Os arquivos da V2, da integração React e das experiências V6 e V7 registram etapas anteriores. O [guia do frontend](frontend/README.md) identifica a fonte atual e o [CI](.github/workflows/ci.yml) descreve os testes de publicação.

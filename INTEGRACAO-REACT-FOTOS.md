@@ -1,5 +1,7 @@
 # Integração L0·NOC V3: código React e fotos
 
+> **Documento histórico.** Para editar, testar ou publicar o site atual, consulte o [guia de publicação](README.md#publicação).
+
 ## Estado
 
 - Branch de destino: `v3-react-fotos-integracao-20261014`.
@@ -32,7 +34,7 @@ do GitHub no `git push`, e não deve solicitar que você salve tokens no código
 
 1. `python3 frontend/scripts/validate-static.py` e `git diff --cached --check` no importador.
 2. Após o push, o workflow
-   [`react-v3-build.yml`](.github/workflows/react-v3-build.yml)
+   `react-v3-build.yml` (descontinuado)
    instala dependências, compila o frontend, valida HTML e executa testes Chromium
    no celular e no desktop.
 3. O workflow salva a pasta `build/` como artefato **não publicado**, além de
@@ -56,4 +58,4 @@ em `frontend/` sozinha **não altera o site público**.
 
 O build React aprovado foi copiado para a raiz **desta branch de integração**, incluindo `index.html`, `static/`, `img/registro/`, `bastidores.html` e os estudos de caso. O processo de preparação rodou no [GitHub Actions](https://github.com/lteodoro780/lteodoro780.github.io/actions/runs/38657007434) com sucesso.
 
-Foi criada a branch de segurança [`backup-site-pre-v3-20261014`](https://github.com/lteodoro780/lteodoro780.github.io/tree/backup-site-pre-v3-20261014) no commit anterior da `main`. A publicação da V3 ocorrerá por pull request, sem force push.
+A cópia de segurança está na tag [`arquivo/site-pre-v3-20261014`](https://github.com/lteodoro780/lteodoro780.github.io/tree/arquivo/site-pre-v3-20261014) no commit anterior da `main`. A publicação da V3 ocorrerá por pull request, sem force push.
