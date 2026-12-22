@@ -6,7 +6,7 @@ A apresentação começa ao abrir o globo. São nove etapas de 10,5 segundos, em
 
 ## Publicação
 
-O GitHub Pages serve a raiz da branch main. Edite os arquivos em `frontend/public/`. A versão anterior em React fica em `frontend/src/` apenas como histórico. A V5 usa HTML, CSS e JavaScript e inclui as fontes localmente.
+O GitHub Pages serve a raiz da branch main. Edite os arquivos em `frontend/public/`. A versão anterior em React foi removida e continua no histórico do Git. A V5 usa HTML, CSS e JavaScript e inclui as fontes localmente.
 
 - A página inicial usa `index.html`, `site.css` e `static/js/`.
 - `tour.js` controla o globo, as prévias e a reprodução. O mapa em `land.js` usa [Natural Earth](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson).
